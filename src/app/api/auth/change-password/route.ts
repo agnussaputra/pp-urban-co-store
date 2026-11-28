@@ -13,13 +13,13 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Password baru minimal 6 karakter' }, { status: 400 });
   }
   const pool = getPool();
-  const { rows } = await pool.query('SELECT id, password_hash FROM users WHERE id = $1', [user.userId]);
+  const { rows } = await pool.query('SELECT id, password_hash FROM users WHERE id = $1', [user.id]);
   if (!rows.length) return NextResponse.json({ error: 'Akun tidak ditemukan' }, { status: 404 });
 
   const match = await bcrypt.compare(String(currentPassword), rows[0].password_hash);
   if (!match) return NextResponse.json({ error: 'Password saat ini salah' }, { status: 400 });
 
   const newHash = await bcrypt.hash(String(newPassword), 10);
-  await pool.query('UPDATE users SET password_hash = $2 WHERE id = $1', [user.userId, newHash]);
+  await pool.query('UPDATE users SET password_hash = $2 WHERE id = $1', [user.id, newHash]);
   return NextResponse.json({ ok: true, message: 'Password berhasil diperbarui!' });
 }
