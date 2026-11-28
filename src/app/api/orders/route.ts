@@ -1,0 +1,130 @@
+import { NextResponse } from 'next/server';
+import { z } from 'zod';
+import { ensureSchemaAndSeed, getPool, hasDatabase } from '@/lib/db';
+import { getSessionUser } from '@/lib/auth';
+
+export async function GET(req: Request) {
+  if (!hasDatabase()) return NextResponse.json({ orders: [], dbConnected: false });
+  await ensureSchemaAndSeed();
+  const url = new URL(req.url);
+  const trackNo = url.searchParams.get('orderNumber');
+  const pool = getPool();
+
+  if (trackNo) {
+    const { rows } = await pool.query('SELECT * FROM orders WHERE order_number = $1', [trackNo.trim().toUpperCase()]);
+    return NextResponse.json({ orders: rows });
+  }
+
+  const user = await getSessionUser();
+  if (!user) return NextResponse.json({ error: 'Silakan login terlebih dahulu.' }, { status: 401 });
+
+  if (user.role === 'OWNER') {
+    const { rows } = await pool.query('SELECT * FROM orders ORDER BY created_at DESC LIMIT 100');
+    return NextResponse.json({ orders: rows });
+  }
+  const { rows } = await pool.query('SELECT * FROM orders WHERE user_id = $1 OR customer_email = $2 ORDER BY created_at DESC', [
+    user.id,
+    user.email,
+  ]);
+  return NextResponse.json({ orders: rows });
+}
+
+const CreateOrderSchema = z.object({
+  customerName: z.string().min(2),
+  customerEmail: z.string().email(),
+  customerPhone: z.string().min(9),
+  shippingAddress: z.string().min(8),
+  courier: z.string().default('JNE Regular'),
+  voucherCode: z.string().optional(),
+  paymentMethod: z.string().default('midtrans_snap'),
+  items: z.array(
+    z.object({
+      productId: z.string(),
+      sku: z.string(),
+      name: z.string(),
+      size: z.string(),
+      price: z.number().positive(),
+      qty: z.number().int().min(1),
+    })
+  ).min(1),
+});
+
+export async function POST(req: Request) {
+  try {
+    if (!hasDatabase()) {
+      return NextResponse.json({ error: 'Pasang DATABASE_URL Supabase di Vercel untuk memproses transaksi asli.' }, { status: 503 });
+    }
+    await ensureSchemaAndSeed();
+    const user = await getSessionUser();
+    const body = CreateOrderSchema.parse(await req.json());
+    const pool = getPool();
+
+    // Server-side calculation
+    const subtotal = body.items.reduce((a, b) => a + b.price * b.qty, 0);
+    const code = (body.voucherCode || '').trim().toUpperCase();
+    const discount = code === 'LINKED15' ? Math.round(subtotal * 0.15) : code.startsWith('WRT35-') ? Math.round(subtotal * 0.35) : 0;
+    const taxable = Math.max(0, subtotal - discount);
+    const tax = Math.round(taxable * 0.11);
+    const shippingCost = body.courier.includes('Click & Collect') || subtotal >= 400000 ? 0 : 18000;
+    const grandTotal = taxable + tax + shippingCost;
+    const orderNumber = `PP-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.floor(1000 + Math.random() * 8999)}`;
+
+    // Midtrans Snap integration (if MIDTRANS_SERVER_KEY is configured)
+    let midtransToken: string | null = null;
+    let midtransRedirectUrl: string | null = null;
+    const serverKey = process.env.MIDTRANS_SERVER_KEY;
+    if (serverKey && serverKey.length > 5) {
+      const isProd = process.env.MIDTRANS_IS_PRODUCTION === 'true';
+      const snapUrl = isProd
+        ? 'https://app.midtrans.com/snap/v1/transactions'
+        : 'https://app.sandbox.midtrans.com/snap/v1/transactions';
+      const auth = Buffer.from(`${serverKey}:`).toString('base64');
+      const mRes = await fetch(snapUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Basic ${auth}` },
+        body: JSON.stringify({
+          transaction_details: { order_id: orderNumber, gross_amount: grandTotal },
+          customer_details: { first_name: body.customerName, email: body.customerEmail, phone: body.customerPhone },
+        }),
+      });
+      if (mRes.ok) {
+        const mJson = await mRes.json();
+        midtransToken = mJson.token || null;
+        midtransRedirectUrl = mJson.redirect_url || null;
+      }
+    }
+
+    const { rows } = await pool.query(
+      `INSERT INTO orders (order_number, user_id, customer_name, customer_email, customer_phone, shipping_address, courier, voucher_code, subtotal, discount, tax, shipping_cost, grand_total, payment_method, midtrans_token, midtrans_redirect_url, items_json)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17::jsonb) RETURNING *`,
+      [
+        orderNumber,
+        user?.id || null,
+        body.customerName,
+        body.customerEmail,
+        body.customerPhone,
+        body.shippingAddress,
+        body.courier,
+        code || null,
+        subtotal,
+        discount,
+        tax,
+        shippingCost,
+        grandTotal,
+        body.paymentMethod,
+        midtransToken,
+        midtransRedirectUrl,
+        JSON.stringify(body.items),
+      ]
+    );
+
+    // Deduct stock in DB
+    for (const item of body.items) {
+      await pool.query('UPDATE products SET stock = GREATEST(0, stock - $1) WHERE sku = $2', [item.qty, item.sku]);
+    }
+
+    return NextResponse.json({ ok: true, order: rows[0] }, { status: 201 });
+  } catch (err) {
+    return NextResponse.json({ error: err instanceof Error ? err.message : 'Checkout gagal' }, { status: 400 });
+  }
+}

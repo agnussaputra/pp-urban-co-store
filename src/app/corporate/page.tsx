@@ -1,0 +1,78 @@
+'use client';
+import React, { useState } from 'react';
+
+const fmt = (n: number) => 'Rp ' + Math.round(n).toLocaleString('id-ID');
+
+export default function CorporateB2BPage() {
+  const [companyName, setCompanyName] = useState('');
+  const [picName, setPicName] = useState('');
+  const [picEmail, setPicEmail] = useState('');
+  const [productName, setProductName] = useState('Komeru Taslan Parka Custom');
+  const [basePrice, setBasePrice] = useState(385000);
+  const [qty, setQty] = useState(50);
+  const [note, setNote] = useState('');
+  const [done, setDone] = useState('');
+
+  const discPct = qty >= 150 ? 25 : qty >= 80 ? 20 : qty >= 40 ? 15 : 10;
+  const unitPrice = Math.round(basePrice * (1 - discPct / 100));
+  const totalEstimate = unitPrice * qty;
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const res = await fetch('/api/b2b', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ companyName, picName, picEmail, productName, qty, unitPrice, totalEstimate, note }),
+    });
+    const data = await res.json();
+    if (res.ok) setDone(data.rfq.rfq_number);
+  };
+
+  return (
+    <main className="max-w-4xl mx-auto px-4 py-12">
+      <div className="rounded-3xl bg-white border p-8">
+        <span className="px-3 py-1 rounded-full bg-neutral-100 text-xs font-bold">MOQ 24 PCS · CUSTOM BORDIR LOGO</span>
+        <h1 className="text-3xl font-extrabold mt-3">Corporate / B2B Custom Order</h1>
+        {done ? (
+          <div className="mt-6 p-6 rounded-2xl bg-emerald-50 border border-emerald-200 text-sm">
+            Permintaan penawaran tercatat dengan nomor <strong className="font-mono">{done}</strong>. Tim B2B P&amp;P Urban Co. akan mengirimkan Quotation PDF ke email Anda.
+          </div>
+        ) : (
+          <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <form onSubmit={submit} className="space-y-3">
+              <input required placeholder="Nama Perusahaan / Instansi" value={companyName} onChange={(e) => setCompanyName(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+              <input required placeholder="Nama PIC" value={picName} onChange={(e) => setPicName(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+              <input required type="email" placeholder="Email Perusahaan" value={picEmail} onChange={(e) => setPicEmail(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+              <select
+                onChange={(e) => {
+                  const [n, p] = e.target.value.split('|');
+                  setProductName(n); setBasePrice(Number(p));
+                }}
+                className="w-full px-3.5 py-2.5 rounded-xl border text-sm bg-white"
+              >
+                <option value="Komeru Taslan Parka Custom|385000">Komeru Taslan Parka Custom</option>
+                <option value="Yukon Windbreaker Custom|450000">Yukon Windbreaker Custom</option>
+                <option value="Denali Rucksack 28L Custom|495000">Denali Rucksack 28L Custom</option>
+              </select>
+              <div>
+                <div className="flex justify-between text-xs font-bold mb-1"><span>Jumlah (MOQ 24)</span><span>{qty} pcs</span></div>
+                <input type="range" min={24} max={300} step={2} value={qty} onChange={(e) => setQty(Number(e.target.value))} className="w-full accent-[#141414]" />
+              </div>
+              <textarea placeholder="Catatan bordir logo / warna..." value={note} onChange={(e) => setNote(e.target.value)} rows={2} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+              <button type="submit" className="w-full py-3.5 rounded-full bg-[#141414] text-[#F2C811] font-extrabold text-xs uppercase cursor-pointer">Ajukan RFQ</button>
+            </form>
+            <div className="rounded-2xl bg-[#141414] text-white p-6 flex flex-col justify-between">
+              <div className="space-y-3 text-sm">
+                <p className="text-xs uppercase text-[#F2C811] font-bold">Estimasi Harga Grosir</p>
+                <div className="flex justify-between"><span className="text-neutral-400">Diskon Tier</span><span className="font-bold text-[#F2C811]">{discPct}%</span></div>
+                <div className="flex justify-between"><span className="text-neutral-400">Harga Satuan</span><span className="font-bold">{fmt(unitPrice)}</span></div>
+                <div className="flex justify-between text-lg font-extrabold pt-3 border-t border-neutral-800"><span>Total Estimasi</span><span className="text-[#F2C811]">{fmt(totalEstimate)}</span></div>
+              </div>
+              <p className="text-[11px] text-neutral-400">Tersedia faktur pajak PPN 11% dan termin DP 50% / NET 30.</p>
+            </div>
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}
