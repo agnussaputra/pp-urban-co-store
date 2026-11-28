@@ -10,7 +10,10 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    fetch('/api/auth/me').then((r) => r.json()).then((d) => setUser(d.user || null)).catch(() => {});
+    fetch('/api/auth/me')
+      .then((r) => r.json())
+      .then((d) => setUser(d.user || null))
+      .catch(() => {});
   }, []);
 
   const totalQty = items.reduce((a, b) => a + b.qty, 0);
@@ -28,6 +31,7 @@ export default function Navbar() {
 
           <nav className="hidden md:flex items-center gap-6 text-xs font-bold uppercase tracking-wider text-neutral-700">
             <Link href="/collections" className="hover:text-black">Katalog</Link>
+            <Link href="/lookbook" className="hover:text-black">Lookbook</Link>
             <Link href="/lifetime-warranty" className="hover:text-black">Lifetime Warranty</Link>
             <Link href="/corporate" className="hover:text-black">Corporate B2B</Link>
             <Link href="/track" className="hover:text-black">Lacak Pesanan</Link>
@@ -56,6 +60,7 @@ export default function Navbar() {
         {open && (
           <div className="md:hidden border-t bg-white px-4 py-3 flex flex-col gap-2 text-xs font-bold uppercase">
             <Link href="/collections" onClick={() => setOpen(false)} className="py-1.5">Katalog</Link>
+            <Link href="/lookbook" onClick={() => setOpen(false)} className="py-1.5">Lookbook</Link>
             <Link href="/lifetime-warranty" onClick={() => setOpen(false)} className="py-1.5">Lifetime Warranty</Link>
             <Link href="/corporate" onClick={() => setOpen(false)} className="py-1.5">Corporate B2B</Link>
             <Link href="/track" onClick={() => setOpen(false)} className="py-1.5">Lacak Pesanan</Link>

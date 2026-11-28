@@ -12,11 +12,24 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
   const pool = getPool();
   const { rows } = await pool.query(
     `UPDATE products SET
-       price = COALESCE($2, price),
-       stock = COALESCE($3, stock),
-       is_active = COALESCE($4, is_active)
+       name = COALESCE($2, name),
+       category = COALESCE($3, category),
+       price = COALESCE($4, price),
+       stock = COALESCE($5, stock),
+       description = COALESCE($6, description),
+       image_url = COALESCE($7, image_url),
+       is_active = COALESCE($8, is_active)
      WHERE id = $1 RETURNING *`,
-    [id, body.price ?? null, body.stock ?? null, body.isActive ?? null]
+    [
+      id,
+      body.name ?? null,
+      body.category ?? null,
+      body.price ?? null,
+      body.stock ?? null,
+      body.description ?? null,
+      body.imageUrl ?? null,
+      body.isActive ?? null,
+    ]
   );
   return NextResponse.json({ ok: true, product: rows[0] });
 }

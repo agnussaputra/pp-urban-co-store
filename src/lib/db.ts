@@ -78,10 +78,13 @@ export async function ensureSchemaAndSeed() {
       order_status VARCHAR(40) NOT NULL DEFAULT 'pending_payment',
       midtrans_token TEXT,
       midtrans_redirect_url TEXT,
+      payment_proof_url TEXT,
       tracking_number VARCHAR(100),
       items_json JSONB NOT NULL DEFAULT '[]'::jsonb,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_proof_url TEXT;
 
     CREATE TABLE IF NOT EXISTS warranty_claims (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -111,6 +114,21 @@ export async function ensureSchemaAndSeed() {
       status VARCHAR(40) NOT NULL DEFAULT 'open',
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+
+    CREATE TABLE IF NOT EXISTS store_settings (
+      key VARCHAR(80) PRIMARY KEY,
+      value TEXT NOT NULL DEFAULT '',
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+
+    CREATE TABLE IF NOT EXISTS product_reviews (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      product_id UUID NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+      reviewer_name VARCHAR(120) NOT NULL,
+      rating INT NOT NULL CHECK (rating >= 1 AND rating <= 5),
+      comment TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
   `);
 
   // Seed default Owner account (Agnus Saputra)
@@ -121,6 +139,21 @@ export async function ensureSchemaAndSeed() {
      ON CONFLICT (email) DO NOTHING`,
     ['Agnus Saputra', 'bastukagnus@gmail.com', '081234567890', ownerPass]
   );
+
+  // Seed default store payment settings
+  const defaultSettings: Array<[string, string]> = [
+    ['bank_name', 'BCA'],
+    ['bank_account', '1234-5678-90'],
+    ['bank_holder', 'P&P Urban Co. (Agnus Saputra)'],
+    ['whatsapp_admin', '6281234567890'],
+    ['qris_image_url', ''],
+  ];
+  for (const [k, v] of defaultSettings) {
+    await pool.query(
+      `INSERT INTO store_settings (key, value) VALUES ($1, $2) ON CONFLICT (key) DO NOTHING`,
+      [k, v]
+    );
+  }
 
   // Seed initial catalog if empty
   const { rows } = await pool.query('SELECT COUNT(*)::int AS cnt FROM products');
@@ -152,6 +185,18 @@ export async function ensureSchemaAndSeed() {
     }
   }
 
+  // Seed initial product reviews if empty
+  const { rows: revCnt } = await pool.query('SELECT COUNT(*)::int AS cnt FROM product_reviews');
+  if (revCnt[0].cnt === 0) {
+    const { rows: prods } = await pool.query('SELECT id, slug FROM products LIMIT 4');
+    for (const pr of prods) {
+      await pool.query(
+        `INSERT INTO product_reviews (product_id, reviewer_name, rating, comment) VALUES ($1, $2, $3, $4)`,
+        [pr.id, 'Raka Pratama', 5, 'Bahannya tebal tapi tetap adem dipakai motoran hujan-hujanan. Jahitan rapi banget dan dapat kartu Lifetime Warranty!']
+      );
+    }
+  }
+
   global.__ppInitialized = true;
-  return { mode: 'postgresql', message: 'Database PostgreSQL siap & terinisialisasi!' };
+  return { mode: 'postgresql', message: 'Database PostgreSQL siap & terinisialisasi (v2)!' };
 }

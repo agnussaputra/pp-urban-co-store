@@ -1,16 +1,52 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { LayoutDashboard, Package, ShoppingCart, ShieldCheck, Building2, Plus, Trash2 } from 'lucide-react';
+import {
+  LayoutDashboard,
+  Package,
+  ShoppingCart,
+  ShieldCheck,
+  Building2,
+  Settings,
+  Plus,
+  Trash2,
+  Pencil,
+  Eye,
+  X,
+  KeyRound,
+} from 'lucide-react';
 
-type Tab = 'overview' | 'products' | 'orders' | 'warranty' | 'b2b';
+type Tab = 'overview' | 'products' | 'orders' | 'warranty' | 'b2b' | 'settings';
 const fmt = (n: number) => 'Rp ' + Math.round(Number(n)).toLocaleString('id-ID');
+
+interface ProductItem {
+  id: string;
+  sku: string;
+  name: string;
+  category: string;
+  price: number;
+  stock: number;
+  description: string;
+  image_url: string;
+  is_active: boolean;
+}
+
+interface OrderItem {
+  id: string;
+  order_number: string;
+  customer_name: string;
+  grand_total: number;
+  payment_status: string;
+  order_status: string;
+  tracking_number?: string;
+  payment_proof_url?: string;
+}
 
 export default function OwnerPanelPage() {
   const [authState, setAuthState] = useState<'loading' | 'denied' | 'ok'>('loading');
   const [tab, setTab] = useState<Tab>('overview');
-  const [products, setProducts] = useState<Array<{ id: string; sku: string; name: string; category: string; price: number; stock: number; image_url: string; is_active: boolean }>>([]);
-  const [orders, setOrders] = useState<Array<{ id: string; order_number: string; customer_name: string; grand_total: number; payment_status: string; order_status: string; tracking_number?: string }>>([]);
+  const [products, setProducts] = useState<ProductItem[]>([]);
+  const [orders, setOrders] = useState<OrderItem[]>([]);
   const [claims, setClaims] = useState<Array<{ id: string; claim_number: string; customer_name: string; product_name: string; damage_type: string; status: string; voucher_code?: string }>>([]);
   const [rfqs, setRfqs] = useState<Array<{ id: string; rfq_number: string; company_name: string; qty: number; total_estimate: number; status: string }>>([]);
   const [toast, setToast] = useState('');
@@ -24,19 +60,47 @@ export default function OwnerPanelPage() {
   const [pDesc, setPDesc] = useState('Material tahan air 10.000mm dengan jahitan seam-sealed dan Lifetime Warranty.');
   const [pImg, setPImg] = useState('/images/prod-parka.jpg');
 
-  const notify = (m: string) => { setToast(m); setTimeout(() => setToast(''), 2600); };
+  // Edit product modal
+  const [editProd, setEditProd] = useState<ProductItem | null>(null);
+
+  // Payment proof preview modal
+  const [proofModal, setProofModal] = useState<{ orderNo: string; url: string } | null>(null);
+
+  // Store settings
+  const [bankName, setBankName] = useState('BCA');
+  const [bankAccount, setBankAccount] = useState('');
+  const [bankHolder, setBankHolder] = useState('');
+  const [waAdmin, setWaAdmin] = useState('');
+  const [qrisImg, setQrisImg] = useState('');
+
+  // Change password
+  const [curPass, setCurPass] = useState('');
+  const [newPass, setNewPass] = useState('');
+
+  const notify = (m: string) => {
+    setToast(m);
+    setTimeout(() => setToast(''), 3000);
+  };
 
   const loadAll = async () => {
-    const [pr, or, wr, br] = await Promise.all([
+    const [pr, or, wr, br, sr] = await Promise.all([
       fetch('/api/products?all=1').then((r) => r.json()),
       fetch('/api/orders').then((r) => r.json()),
       fetch('/api/warranty').then((r) => r.json()),
       fetch('/api/b2b').then((r) => r.json()),
+      fetch('/api/settings').then((r) => r.json()),
     ]);
     setProducts(pr.products || []);
     setOrders(or.orders || []);
     setClaims(wr.claims || []);
     setRfqs(br.rfqs || []);
+    if (sr.settings) {
+      setBankName(sr.settings.bank_name || 'BCA');
+      setBankAccount(sr.settings.bank_account || '');
+      setBankHolder(sr.settings.bank_holder || '');
+      setWaAdmin(sr.settings.whatsapp_admin || '');
+      setQrisImg(sr.settings.qris_image_url || '');
+    }
   };
 
   useEffect(() => {
@@ -52,11 +116,12 @@ export default function OwnerPanelPage() {
       });
   }, []);
 
-  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  const readImageFile = (file: File | undefined, cb: (dataUrl: string) => void) => {
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => { if (typeof reader.result === 'string') setPImg(reader.result); };
+    reader.onload = () => {
+      if (typeof reader.result === 'string') cb(reader.result);
+    };
     reader.readAsDataURL(file);
   };
 
@@ -76,9 +141,37 @@ export default function OwnerPanelPage() {
       }),
     });
     const data = await res.json();
-    if (!res.ok) { notify(data.error || 'Gagal menambah produk'); return; }
-    setPName(''); setPSku('');
+    if (!res.ok) {
+      notify(data.error || 'Gagal menambah produk');
+      return;
+    }
+    setPName('');
+    setPSku('');
     notify('Produk tersimpan permanen di PostgreSQL & langsung tampil di Storefront!');
+    loadAll();
+  };
+
+  const handleSaveEditProduct = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editProd) return;
+    const res = await fetch(`/api/products/${editProd.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: editProd.name,
+        category: editProd.category,
+        price: Number(editProd.price),
+        stock: Number(editProd.stock),
+        description: editProd.description,
+        imageUrl: editProd.image_url,
+      }),
+    });
+    if (!res.ok) {
+      notify('Gagal memperbarui produk');
+      return;
+    }
+    setEditProd(null);
+    notify('Perubahan produk tersimpan di database!');
     loadAll();
   };
 
@@ -92,16 +185,58 @@ export default function OwnerPanelPage() {
     await fetch(`/api/orders/${id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ orderStatus, paymentStatus, trackingNumber: orderStatus === 'shipped' ? `JNE-${Date.now().toString().slice(-8)}` : undefined }),
+      body: JSON.stringify({
+        orderStatus,
+        paymentStatus,
+        trackingNumber: orderStatus === 'shipped' ? `JNE-${Date.now().toString().slice(-8)}` : undefined,
+      }),
     });
     notify(`Status pesanan diubah ke ${orderStatus}`);
     loadAll();
   };
 
   const updateClaim = async (id: string, status: string) => {
-    await fetch('/api/warranty', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, status }) });
+    await fetch('/api/warranty', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, status }),
+    });
     notify(`Status garansi diperbarui: ${status}`);
     loadAll();
+  };
+
+  const handleSaveSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const res = await fetch('/api/settings', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        bank_name: bankName,
+        bank_account: bankAccount,
+        bank_holder: bankHolder,
+        whatsapp_admin: waAdmin,
+        qris_image_url: qrisImg,
+      }),
+    });
+    if (res.ok) notify('Pengaturan QRIS & Rekening Toko tersimpan!');
+    else notify('Gagal menyimpan pengaturan');
+  };
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const res = await fetch('/api/auth/change-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ currentPassword: curPass, newPassword: newPass }),
+    });
+    const d = await res.json();
+    if (!res.ok) {
+      notify(d.error || 'Gagal mengganti password');
+      return;
+    }
+    setCurPass('');
+    setNewPass('');
+    notify('Password Owner berhasil diganti!');
   };
 
   if (authState === 'loading') return <div className="p-20 text-center text-sm text-neutral-500">Memverifikasi akses Owner...</div>;
@@ -111,8 +246,12 @@ export default function OwnerPanelPage() {
       <main className="max-w-lg mx-auto px-4 py-20 text-center">
         <div className="rounded-3xl bg-white border p-8 space-y-4">
           <h1 className="text-2xl font-extrabold">Akses Khusus Owner</h1>
-          <p className="text-sm text-neutral-600">Silakan login menggunakan akun Owner (<code>bastukagnus@gmail.com</code>) untuk mengelola katalog produk, pesanan, dan keuangan.</p>
-          <Link href="/login" className="inline-block px-6 py-3 rounded-full bg-[#141414] text-[#F2C811] text-xs font-extrabold uppercase">Login sebagai Owner →</Link>
+          <p className="text-sm text-neutral-600">
+            Silakan login menggunakan akun Owner (<code>bastukagnus@gmail.com</code>) untuk mengelola katalog produk, pesanan, QRIS, dan keuangan.
+          </p>
+          <Link href="/login" className="inline-block px-6 py-3 rounded-full bg-[#141414] text-[#F2C811] text-xs font-extrabold uppercase">
+            Login sebagai Owner →
+          </Link>
         </div>
       </main>
     );
@@ -130,43 +269,91 @@ export default function OwnerPanelPage() {
           { k: 'orders', label: `Pesanan (${orders.length})`, icon: <ShoppingCart className="w-4 h-4" /> },
           { k: 'warranty', label: `Warranty (${claims.length})`, icon: <ShieldCheck className="w-4 h-4" /> },
           { k: 'b2b', label: `Corporate B2B (${rfqs.length})`, icon: <Building2 className="w-4 h-4" /> },
+          { k: 'settings', label: 'QRIS & Keamanan', icon: <Settings className="w-4 h-4" /> },
         ].map((m) => (
           <button
             key={m.k}
             type="button"
             onClick={() => setTab(m.k as Tab)}
-            className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold cursor-pointer ${tab === m.k ? 'bg-[#F2C811] text-black' : 'text-neutral-300 hover:bg-white/10'}`}
+            className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold cursor-pointer ${
+              tab === m.k ? 'bg-[#F2C811] text-black' : 'text-neutral-300 hover:bg-white/10'
+            }`}
           >
-            {m.icon}<span>{m.label}</span>
+            {m.icon}
+            <span>{m.label}</span>
           </button>
         ))}
       </aside>
 
       <div className="lg:col-span-9 space-y-6">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="rounded-2xl bg-white border border-t-4 border-t-[#F2C811] p-4"><p className="text-xs text-neutral-500">Total Omzet DB</p><p className="text-lg font-extrabold mt-1">{fmt(totalRev)}</p></div>
-          <div className="rounded-2xl bg-white border border-t-4 border-t-[#141414] p-4"><p className="text-xs text-neutral-500">Produk Live</p><p className="text-lg font-extrabold mt-1">{products.length}</p></div>
-          <div className="rounded-2xl bg-white border border-t-4 border-t-amber-500 p-4"><p className="text-xs text-neutral-500">Pesanan Masuk</p><p className="text-lg font-extrabold mt-1">{orders.length}</p></div>
-          <div className="rounded-2xl bg-white border border-t-4 border-t-indigo-600 p-4"><p className="text-xs text-neutral-500">Garansi &amp; B2B</p><p className="text-lg font-extrabold mt-1">{claims.length + rfqs.length}</p></div>
+          <div className="rounded-2xl bg-white border border-t-4 border-t-[#F2C811] p-4">
+            <p className="text-xs text-neutral-500">Total Omzet DB</p>
+            <p className="text-lg font-extrabold mt-1">{fmt(totalRev)}</p>
+          </div>
+          <div className="rounded-2xl bg-white border border-t-4 border-t-[#141414] p-4">
+            <p className="text-xs text-neutral-500">Produk Live</p>
+            <p className="text-lg font-extrabold mt-1">{products.length}</p>
+          </div>
+          <div className="rounded-2xl bg-white border border-t-4 border-t-amber-500 p-4">
+            <p className="text-xs text-neutral-500">Pesanan Masuk</p>
+            <p className="text-lg font-extrabold mt-1">{orders.length}</p>
+          </div>
+          <div className="rounded-2xl bg-white border border-t-4 border-t-indigo-600 p-4">
+            <p className="text-xs text-neutral-500">Garansi &amp; B2B</p>
+            <p className="text-lg font-extrabold mt-1">{claims.length + rfqs.length}</p>
+          </div>
         </div>
 
         {(tab === 'overview' || tab === 'orders') && (
           <div className="rounded-3xl bg-white border p-6 overflow-x-auto">
             <h2 className="font-extrabold text-lg mb-4">Daftar Pesanan Masuk (PostgreSQL Live)</h2>
-            {!orders.length ? <p className="text-xs text-neutral-500">Belum ada pesanan masuk.</p> : (
+            {!orders.length ? (
+              <p className="text-xs text-neutral-500">Belum ada pesanan masuk.</p>
+            ) : (
               <table className="w-full text-left text-xs">
-                <thead><tr className="border-b text-neutral-500 uppercase"><th className="py-2">Order No</th><th>Pelanggan</th><th>Total</th><th>Status</th><th className="text-right">Aksi</th></tr></thead>
+                <thead>
+                  <tr className="border-b text-neutral-500 uppercase">
+                    <th className="py-2">Order No</th>
+                    <th>Pelanggan</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Bukti Bayar</th>
+                    <th className="text-right">Aksi</th>
+                  </tr>
+                </thead>
                 <tbody className="divide-y">
                   {orders.map((o) => (
                     <tr key={o.id}>
                       <td className="py-3 font-mono font-bold">{o.order_number}</td>
                       <td className="py-3">{o.customer_name}</td>
                       <td className="py-3 font-bold">{fmt(o.grand_total)}</td>
-                      <td className="py-3"><span className="px-2 py-0.5 rounded-full bg-[#FEF9DB] font-bold uppercase">{o.order_status}</span></td>
-                      <td className="py-3 text-right space-x-1">
-                        <button type="button" onClick={() => updateOrder(o.id, 'paid', 'paid')} className="px-2.5 py-1 rounded bg-emerald-600 text-white font-bold cursor-pointer">Lunas</button>
-                        <button type="button" onClick={() => updateOrder(o.id, 'shipped')} className="px-2.5 py-1 rounded bg-[#141414] text-[#F2C811] font-bold cursor-pointer">Kirim + Resi</button>
-                        <button type="button" onClick={() => updateOrder(o.id, 'delivered')} className="px-2.5 py-1 rounded bg-neutral-200 font-bold cursor-pointer">Selesai</button>
+                      <td className="py-3">
+                        <span className="px-2 py-0.5 rounded-full bg-[#FEF9DB] font-bold uppercase">{o.order_status}</span>
+                      </td>
+                      <td className="py-3">
+                        {o.payment_proof_url ? (
+                          <button
+                            type="button"
+                            onClick={() => setProofModal({ orderNo: o.order_number, url: o.payment_proof_url! })}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-bold cursor-pointer"
+                          >
+                            <Eye className="w-3.5 h-3.5" /> Lihat Bukti
+                          </button>
+                        ) : (
+                          <span className="text-neutral-400">Belum ada</span>
+                        )}
+                      </td>
+                      <td className="py-3 text-right space-x-1 whitespace-nowrap">
+                        <button type="button" onClick={() => updateOrder(o.id, 'paid', 'paid')} className="px-2.5 py-1 rounded bg-emerald-600 text-white font-bold cursor-pointer">
+                          Lunas
+                        </button>
+                        <button type="button" onClick={() => updateOrder(o.id, 'shipped')} className="px-2.5 py-1 rounded bg-[#141414] text-[#F2C811] font-bold cursor-pointer">
+                          Kirim + Resi
+                        </button>
+                        <button type="button" onClick={() => updateOrder(o.id, 'delivered')} className="px-2.5 py-1 rounded bg-neutral-200 font-bold cursor-pointer">
+                          Selesai
+                        </button>
                       </td>
                     </tr>
                   ))}
@@ -179,20 +366,29 @@ export default function OwnerPanelPage() {
         {tab === 'products' && (
           <div className="space-y-6">
             <form onSubmit={handleAddProduct} className="rounded-3xl bg-white border p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <h2 className="sm:col-span-2 font-extrabold text-lg flex items-center gap-2"><Plus className="w-5 h-5" /> Tambah Produk Baru ke Storefront</h2>
+              <h2 className="sm:col-span-2 font-extrabold text-lg flex items-center gap-2">
+                <Plus className="w-5 h-5" /> Tambah Produk Baru ke Storefront
+              </h2>
               <input required placeholder="Nama Produk (mis. Selva Mustard Parka)" value={pName} onChange={(e) => setPName(e.target.value)} className="px-3.5 py-2.5 rounded-xl border text-sm" />
               <input placeholder="SKU (opsional, otomatis jika kosong)" value={pSku} onChange={(e) => setPSku(e.target.value)} className="px-3.5 py-2.5 rounded-xl border text-sm uppercase" />
-              <select value={pCat} onChange={(e) => setPCat(e.target.value)} className="px-3.5 py-2.5 rounded-xl border text-sm bg-white"><option>Outerwear</option><option>Bags</option><option>Apparel</option><option>Accessories</option></select>
+              <select value={pCat} onChange={(e) => setPCat(e.target.value)} className="px-3.5 py-2.5 rounded-xl border text-sm bg-white">
+                <option>Outerwear</option>
+                <option>Bags</option>
+                <option>Apparel</option>
+                <option>Accessories</option>
+              </select>
               <div className="flex gap-2">
                 <input required type="number" placeholder="Harga (Rp)" value={pPrice} onChange={(e) => setPPrice(e.target.value)} className="flex-1 px-3.5 py-2.5 rounded-xl border text-sm" />
                 <input required type="number" placeholder="Stok" value={pStock} onChange={(e) => setPStock(e.target.value)} className="w-24 px-3.5 py-2.5 rounded-xl border text-sm" />
               </div>
               <div className="sm:col-span-2">
                 <label className="block text-xs font-bold mb-1">Upload Foto Produk (JPG/PNG) atau pakai default:</label>
-                <input type="file" accept="image/*" onChange={handlePhotoUpload} className="text-xs" />
+                <input type="file" accept="image/*" onChange={(e) => readImageFile(e.target.files?.[0], setPImg)} className="text-xs" />
               </div>
               <textarea required value={pDesc} onChange={(e) => setPDesc(e.target.value)} rows={2} className="sm:col-span-2 px-3.5 py-2.5 rounded-xl border text-sm" />
-              <button type="submit" className="sm:col-span-2 py-3 rounded-full bg-[#141414] text-[#F2C811] font-extrabold text-xs uppercase cursor-pointer">Simpan &amp; Terbitkan Produk</button>
+              <button type="submit" className="sm:col-span-2 py-3 rounded-full bg-[#141414] text-[#F2C811] font-extrabold text-xs uppercase cursor-pointer">
+                Simpan &amp; Terbitkan Produk
+              </button>
             </form>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -200,11 +396,22 @@ export default function OwnerPanelPage() {
                 <div key={p.id} className="rounded-2xl bg-white border p-4 flex gap-4 items-center">
                   <img src={p.image_url} alt={p.name} className="w-16 h-20 object-cover rounded-xl bg-neutral-100" />
                   <div className="flex-1 min-w-0">
-                    <p className="text-[11px] font-mono text-neutral-500">{p.sku} · {p.category}</p>
+                    <p className="text-[11px] font-mono text-neutral-500">
+                      {p.sku} · {p.category}
+                    </p>
                     <p className="font-bold text-sm truncate">{p.name}</p>
-                    <p className="text-xs font-extrabold text-emerald-700">{fmt(p.price)} · Stok {p.stock}</p>
+                    <p className="text-xs font-extrabold text-emerald-700">
+                      {fmt(p.price)} · Stok {p.stock}
+                    </p>
                   </div>
-                  <button type="button" onClick={() => deleteProduct(p.id)} className="p-2 text-neutral-400 hover:text-red-600 cursor-pointer"><Trash2 className="w-4 h-4" /></button>
+                  <div className="flex items-center gap-1">
+                    <button type="button" onClick={() => setEditProd(p)} title="Edit Produk" className="p-2 text-neutral-500 hover:text-black cursor-pointer">
+                      <Pencil className="w-4 h-4" />
+                    </button>
+                    <button type="button" onClick={() => deleteProduct(p.id)} title="Hapus Produk" className="p-2 text-neutral-400 hover:text-red-600 cursor-pointer">
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -214,35 +421,157 @@ export default function OwnerPanelPage() {
         {tab === 'warranty' && (
           <div className="rounded-3xl bg-white border p-6 space-y-3">
             <h2 className="font-extrabold text-lg">Antrean Klaim Lifetime Warranty</h2>
-            {!claims.length ? <p className="text-xs text-neutral-500">Belum ada klaim garansi.</p> : claims.map((c) => (
-              <div key={c.id} className="p-4 rounded-2xl border flex flex-wrap justify-between items-center gap-3 text-xs">
-                <div>
-                  <p className="font-bold text-sm">{c.claim_number} · {c.product_name}</p>
-                  <p className="text-neutral-500">{c.customer_name} — {c.damage_type} · Status: <strong>{c.status}</strong> {c.voucher_code ? `(Voucher: ${c.voucher_code})` : ''}</p>
+            {!claims.length ? (
+              <p className="text-xs text-neutral-500">Belum ada klaim garansi.</p>
+            ) : (
+              claims.map((c) => (
+                <div key={c.id} className="p-4 rounded-2xl border flex flex-wrap justify-between items-center gap-3 text-xs">
+                  <div>
+                    <p className="font-bold text-sm">
+                      {c.claim_number} · {c.product_name}
+                    </p>
+                    <p className="text-neutral-500">
+                      {c.customer_name} — {c.damage_type} · Status: <strong>{c.status}</strong> {c.voucher_code ? `(Voucher: ${c.voucher_code})` : ''}
+                    </p>
+                  </div>
+                  <div className="flex gap-2">
+                    <button type="button" onClick={() => updateClaim(c.id, 'repaired')} className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold cursor-pointer">
+                      Selesai Reparasi
+                    </button>
+                    <button type="button" onClick={() => updateClaim(c.id, 'irreparable_voucher_35')} className="px-3 py-1.5 rounded-lg bg-[#141414] text-[#F2C811] font-bold cursor-pointer">
+                      Terbit Voucher 35%
+                    </button>
+                  </div>
                 </div>
-                <div className="flex gap-2">
-                  <button type="button" onClick={() => updateClaim(c.id, 'repaired')} className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold cursor-pointer">Selesai Reparasi</button>
-                  <button type="button" onClick={() => updateClaim(c.id, 'irreparable_voucher_35')} className="px-3 py-1.5 rounded-lg bg-[#141414] text-[#F2C811] font-bold cursor-pointer">Terbit Voucher 35%</button>
-                </div>
-              </div>
-            ))}
+              ))
+            )}
           </div>
         )}
 
         {tab === 'b2b' && (
           <div className="rounded-3xl bg-white border p-6 space-y-3">
             <h2 className="font-extrabold text-lg">Permintaan Corporate B2B (RFQ)</h2>
-            {!rfqs.length ? <p className="text-xs text-neutral-500">Belum ada pengajuan RFQ.</p> : rfqs.map((r) => (
-              <div key={r.id} className="p-4 rounded-2xl border flex justify-between items-center text-xs">
-                <div>
-                  <p className="font-bold text-sm">{r.rfq_number} · {r.company_name}</p>
-                  <p className="text-neutral-500">{r.qty} pcs · Estimasi {fmt(r.total_estimate)} · Status: <strong>{r.status}</strong></p>
+            {!rfqs.length ? (
+              <p className="text-xs text-neutral-500">Belum ada pengajuan RFQ.</p>
+            ) : (
+              rfqs.map((r) => (
+                <div key={r.id} className="p-4 rounded-2xl border flex justify-between items-center text-xs">
+                  <div>
+                    <p className="font-bold text-sm">
+                      {r.rfq_number} · {r.company_name}
+                    </p>
+                    <p className="text-neutral-500">
+                      {r.qty} pcs · Estimasi {fmt(r.total_estimate)} · Status: <strong>{r.status}</strong>
+                    </p>
+                  </div>
                 </div>
+              ))
+            )}
+          </div>
+        )}
+
+        {tab === 'settings' && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <form onSubmit={handleSaveSettings} className="rounded-3xl bg-white border p-6 space-y-4">
+              <h2 className="font-extrabold text-lg">Rekening &amp; QRIS Toko</h2>
+              <p className="text-xs text-neutral-500">Informasi ini otomatis tampil di halaman Checkout agar pembeli bisa langsung scan QRIS atau transfer bank.</p>
+              <div>
+                <label className="block text-xs font-bold mb-1">Nama Bank</label>
+                <input value={bankName} onChange={(e) => setBankName(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
               </div>
-            ))}
+              <div>
+                <label className="block text-xs font-bold mb-1">Nomor Rekening</label>
+                <input value={bankAccount} onChange={(e) => setBankAccount(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">Atas Nama</label>
+                <input value={bankHolder} onChange={(e) => setBankHolder(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">WhatsApp Admin (format 628xxx)</label>
+                <input value={waAdmin} onChange={(e) => setWaAdmin(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">Upload Gambar QRIS Resmi Toko (JPG/PNG)</label>
+                <input type="file" accept="image/*" onChange={(e) => readImageFile(e.target.files?.[0], setQrisImg)} className="text-xs" />
+                {qrisImg && <img src={qrisImg} alt="QRIS Toko" className="mt-3 w-36 h-36 object-contain rounded-xl border p-1" />}
+              </div>
+              <button type="submit" className="w-full py-3 rounded-full bg-[#141414] text-[#F2C811] font-extrabold text-xs uppercase cursor-pointer">
+                Simpan Pengaturan Pembayaran
+              </button>
+            </form>
+
+            <form onSubmit={handleChangePassword} className="rounded-3xl bg-white border p-6 space-y-4 h-fit">
+              <h2 className="font-extrabold text-lg flex items-center gap-2">
+                <KeyRound className="w-5 h-5" /> Ganti Password Owner
+              </h2>
+              <p className="text-xs text-neutral-500">Ubah password login Owner kapan saja agar akun tokomu tetap aman dan mudah kamu ingat.</p>
+              <div>
+                <label className="block text-xs font-bold mb-1">Password Saat Ini</label>
+                <input required type="password" value={curPass} onChange={(e) => setCurPass(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">Password Baru (min. 6 karakter)</label>
+                <input required type="password" minLength={6} value={newPass} onChange={(e) => setNewPass(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+              </div>
+              <button type="submit" className="w-full py-3 rounded-full bg-[#F2C811] text-black font-extrabold text-xs uppercase cursor-pointer">
+                Perbarui Password Owner
+              </button>
+            </form>
           </div>
         )}
       </div>
+
+      {/* Edit Product Modal */}
+      {editProd && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <form onSubmit={handleSaveEditProduct} className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4">
+            <div className="flex justify-between items-center">
+              <h3 className="font-extrabold text-lg">Edit Produk</h3>
+              <button type="button" onClick={() => setEditProd(null)} className="p-1 cursor-pointer"><X className="w-5 h-5" /></button>
+            </div>
+            <div>
+              <label className="block text-xs font-bold mb-1">Nama Produk</label>
+              <input required value={editProd.name} onChange={(e) => setEditProd({ ...editProd, name: e.target.value })} className="w-full px-3.5 py-2 rounded-xl border text-sm" />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-bold mb-1">Harga (Rp)</label>
+                <input required type="number" value={editProd.price} onChange={(e) => setEditProd({ ...editProd, price: Number(e.target.value) })} className="w-full px-3.5 py-2 rounded-xl border text-sm" />
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">Stok</label>
+                <input required type="number" value={editProd.stock} onChange={(e) => setEditProd({ ...editProd, stock: Number(e.target.value) })} className="w-full px-3.5 py-2 rounded-xl border text-sm" />
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs font-bold mb-1">Deskripsi</label>
+              <textarea rows={3} value={editProd.description || ''} onChange={(e) => setEditProd({ ...editProd, description: e.target.value })} className="w-full px-3.5 py-2 rounded-xl border text-sm" />
+            </div>
+            <div>
+              <label className="block text-xs font-bold mb-1">Ganti Foto Produk (opsional)</label>
+              <input type="file" accept="image/*" onChange={(e) => readImageFile(e.target.files?.[0], (url) => setEditProd({ ...editProd, image_url: url }))} className="text-xs" />
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button type="button" onClick={() => setEditProd(null)} className="px-4 py-2 rounded-full border text-xs font-bold cursor-pointer">Batal</button>
+              <button type="submit" className="px-6 py-2 rounded-full bg-[#141414] text-[#F2C811] text-xs font-extrabold uppercase cursor-pointer">Simpan Perubahan</button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Payment Proof Modal */}
+      {proofModal && (
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onClick={() => setProofModal(null)}>
+          <div className="bg-white rounded-3xl max-w-md w-full p-5 space-y-3" onClick={(e) => e.stopPropagation()}>
+            <div className="flex justify-between items-center">
+              <h3 className="font-extrabold text-sm">Bukti Transfer · {proofModal.orderNo}</h3>
+              <button type="button" onClick={() => setProofModal(null)} className="p-1 cursor-pointer"><X className="w-5 h-5" /></button>
+            </div>
+            <img src={proofModal.url} alt="Bukti Transfer" className="w-full max-h-[65vh] object-contain rounded-2xl border bg-neutral-50" />
+          </div>
+        </div>
+      )}
 
       {toast && <div className="fixed bottom-5 right-5 z-50 bg-[#141414] text-[#F2C811] px-4 py-3 rounded-2xl text-xs font-bold shadow-xl">{toast}</div>}
     </main>
