@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { ensureSchemaAndSeed, getPool, hasDatabase } from '@/lib/db';
 import { getSessionUser } from '@/lib/auth';
+import { formatFriendlyError } from '@/lib/formatError';
 
 const FALLBACK_PRODUCTS = [
   { id: 'f1', sku: 'PP-PKA-OLV', name: 'Komeru Taslan Parka Olive', slug: 'komeru-taslan-parka-olive', category: 'Outerwear', badge: 'BEST SELLER', price: 385000, compare_at_price: 450000, description: 'Jaket parka teknis berbahan Taslan Crinkle 2.5-layer dengan resleting waterproof, 4 saku utilitas depan, dan hood adjustable.', specs_json: ['Waterproof 10.000mm', 'Windproof', 'Lifetime Warranty'], sizes_json: ['S', 'M', 'L', 'XL'], image_url: '/images/prod-parka.jpg', stock: 35, is_active: true },
@@ -25,32 +26,32 @@ export async function GET(req: Request) {
     const { rows } = await pool.query(sql);
     return NextResponse.json({ products: rows, dbConnected: true });
   } catch (err) {
-    return NextResponse.json({ products: FALLBACK_PRODUCTS, error: err instanceof Error ? err.message : 'DB error' });
+    return NextResponse.json({ products: FALLBACK_PRODUCTS, error: formatFriendlyError(err, 'Gagal memuat produk.') });
   }
 }
 
 const CreateProductSchema = z.object({
-  sku: z.string().min(3),
-  name: z.string().min(3),
-  category: z.string().min(2),
+  sku: z.string().trim().min(3, 'Kode SKU terlalu pendek (minimal 3 karakter).'),
+  name: z.string().trim().min(3, 'Nama produk terlalu pendek (minimal 3 huruf).'),
+  category: z.string().trim().min(2, 'Pilih kategori produk terlebih dahulu.'),
   badge: z.string().optional().default('NEW DROP'),
-  price: z.number().positive(),
+  price: z.number().positive('Harga produk harus lebih dari Rp 0.'),
   compareAtPrice: z.number().optional(),
-  description: z.string().min(5),
+  description: z.string().trim().min(5, 'Deskripsi produk terlalu pendek (minimal 5 karakter).'),
   specs: z.array(z.string()).default(['Waterproof', 'Lifetime Warranty']),
   sizes: z.array(z.string()).default(['S', 'M', 'L', 'XL']),
-  imageUrl: z.string().min(5),
-  stock: z.number().int().min(0).default(20),
+  imageUrl: z.string().min(5, 'Foto produk belum dipilih.'),
+  stock: z.number().int().min(0, 'Stok tidak boleh kurang dari 0.').default(20),
 });
 
 export async function POST(req: Request) {
   try {
     const user = await getSessionUser();
     if (!user || user.role !== 'OWNER') {
-      return NextResponse.json({ error: 'Khusus akun OWNER yang dapat menambah produk.' }, { status: 403 });
+      return NextResponse.json({ error: 'Hanya akun Owner yang dapat menambah produk.' }, { status: 403 });
     }
     if (!hasDatabase()) {
-      return NextResponse.json({ error: 'Pasang DATABASE_URL Supabase di Vercel untuk menyimpan produk permanen.' }, { status: 503 });
+      return NextResponse.json({ error: 'Database belum terhubung.' }, { status: 503 });
     }
     await ensureSchemaAndSeed();
     const body = CreateProductSchema.parse(await req.json());
@@ -79,6 +80,6 @@ export async function POST(req: Request) {
     );
     return NextResponse.json({ ok: true, product: rows[0] }, { status: 201 });
   } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : 'Gagal menambah produk' }, { status: 400 });
+    return NextResponse.json({ error: formatFriendlyError(err, 'Gagal menambah produk. Periksa kembali isian form.') }, { status: 400 });
   }
 }

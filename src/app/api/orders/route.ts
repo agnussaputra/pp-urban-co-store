@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { ensureSchemaAndSeed, getPool, hasDatabase } from '@/lib/db';
 import { getSessionUser } from '@/lib/auth';
+import { formatFriendlyError } from '@/lib/formatError';
 
 export async function GET(req: Request) {
   if (!hasDatabase()) return NextResponse.json({ orders: [], dbConnected: false });
@@ -30,36 +31,37 @@ export async function GET(req: Request) {
 }
 
 const CreateOrderSchema = z.object({
-  customerName: z.string().min(2),
-  customerEmail: z.string().email(),
-  customerPhone: z.string().min(9),
-  shippingAddress: z.string().min(8),
+  customerName: z.string().trim().min(2, 'Nama penerima terlalu pendek (minimal 2 huruf).'),
+  customerEmail: z.string().trim().email('Format email tidak valid (contoh: nama@email.com).'),
+  customerPhone: z.string().trim().min(9, 'Nomor WhatsApp terlalu pendek (minimal 9 angka).'),
+  shippingAddress: z.string().trim().min(8, 'Alamat pengiriman terlalu pendek (tulis alamat lengkap minimal 8 karakter).'),
   courier: z.string().default('JNE Regular'),
   voucherCode: z.string().optional(),
   paymentMethod: z.string().default('midtrans_snap'),
-  items: z.array(
-    z.object({
-      productId: z.string(),
-      sku: z.string(),
-      name: z.string(),
-      size: z.string(),
-      price: z.number().positive(),
-      qty: z.number().int().min(1),
-    })
-  ).min(1),
+  items: z
+    .array(
+      z.object({
+        productId: z.string(),
+        sku: z.string(),
+        name: z.string(),
+        size: z.string(),
+        price: z.number().positive('Harga produk tidak valid.'),
+        qty: z.number().int().min(1, 'Jumlah barang minimal 1.'),
+      })
+    )
+    .min(1, 'Keranjang belanja masih kosong.'),
 });
 
 export async function POST(req: Request) {
   try {
     if (!hasDatabase()) {
-      return NextResponse.json({ error: 'Pasang DATABASE_URL Supabase di Vercel untuk memproses transaksi asli.' }, { status: 503 });
+      return NextResponse.json({ error: 'Database belum terhubung. Hubungi admin toko.' }, { status: 503 });
     }
     await ensureSchemaAndSeed();
     const user = await getSessionUser();
     const body = CreateOrderSchema.parse(await req.json());
     const pool = getPool();
 
-    // Server-side calculation
     const subtotal = body.items.reduce((a, b) => a + b.price * b.qty, 0);
     const code = (body.voucherCode || '').trim().toUpperCase();
     const discount = code === 'LINKED15' ? Math.round(subtotal * 0.15) : code.startsWith('WRT35-') ? Math.round(subtotal * 0.35) : 0;
@@ -69,7 +71,6 @@ export async function POST(req: Request) {
     const grandTotal = taxable + tax + shippingCost;
     const orderNumber = `PP-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.floor(1000 + Math.random() * 8999)}`;
 
-    // Midtrans Snap integration (if MIDTRANS_SERVER_KEY is configured)
     let midtransToken: string | null = null;
     let midtransRedirectUrl: string | null = null;
     const serverKey = process.env.MIDTRANS_SERVER_KEY;
@@ -118,13 +119,12 @@ export async function POST(req: Request) {
       ]
     );
 
-    // Deduct stock in DB
     for (const item of body.items) {
       await pool.query('UPDATE products SET stock = GREATEST(0, stock - $1) WHERE sku = $2', [item.qty, item.sku]);
     }
 
     return NextResponse.json({ ok: true, order: rows[0] }, { status: 201 });
   } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : 'Checkout gagal' }, { status: 400 });
+    return NextResponse.json({ error: formatFriendlyError(err, 'Checkout gagal. Mohon periksa kembali data pengiriman.') }, { status: 400 });
   }
 }
