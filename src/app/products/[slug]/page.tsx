@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import { Star, Heart, Ruler, X } from 'lucide-react';
+import { Star, Heart, Ruler, X, Share2 } from 'lucide-react';
 import { useCartStore } from '@/store/cartStore';
 import { useWishlistStore } from '@/store/wishlistStore';
 import { INITIAL_CATALOG } from '@/lib/catalog';
@@ -121,6 +121,7 @@ export default function ProductDetailPage() {
               <span className="text-neutral-400">({reviews.length} ulasan)</span>
               <span className="text-neutral-300">|</span>
               <span className="font-mono text-neutral-500">SKU: {product.sku} · Stok {product.stock}</span>
+              {product.stock <= 5 && product.stock > 0 && <span className="px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-bold text-[10px]">Stok Terbatas!</span>}
             </div>
             <div className="flex items-baseline gap-3 mt-4">
               <span className="text-2xl font-black">{fmt(product.price)}</span>
@@ -177,6 +178,28 @@ export default function ProductDetailPage() {
             >
               + Tambah ke Keranjang ({size})
             </button>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const url = typeof window !== 'undefined' ? window.location.href : '';
+                  const text = encodeURIComponent(`Cek ${product.name} (${fmt(product.price)}) di P&P Urban Co.: ${url}`);
+                  window.open(`https://wa.me/?text=${text}`, '_blank');
+                }}
+                className="flex-1 py-2.5 rounded-full border bg-white hover:bg-neutral-50 text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Share2 className="w-3.5 h-3.5" /> Bagikan ke WhatsApp
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (typeof window !== 'undefined') navigator.clipboard.writeText(window.location.href).catch(() => {});
+                }}
+                className="px-4 py-2.5 rounded-full border bg-white hover:bg-neutral-50 text-xs font-bold cursor-pointer"
+              >
+                Salin Link
+              </button>
+            </div>
             {added && (
               <Link href="/checkout" className="w-full py-3 rounded-full bg-[#FEF9DB] text-black text-center font-extrabold text-xs uppercase">
                 Lanjut ke Checkout &amp; Pembayaran →

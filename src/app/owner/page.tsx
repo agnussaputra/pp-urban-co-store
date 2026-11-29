@@ -17,9 +17,10 @@ import {
   Download,
   Printer,
   Copy,
+  Ticket,
 } from 'lucide-react';
 
-type Tab = 'overview' | 'products' | 'orders' | 'warranty' | 'b2b' | 'settings';
+type Tab = 'overview' | 'products' | 'orders' | 'vouchers' | 'warranty' | 'b2b' | 'settings';
 const fmt = (n: number) => 'Rp ' + Math.round(Number(n)).toLocaleString('id-ID');
 
 interface ProductItem {
@@ -57,6 +58,10 @@ export default function OwnerPanelPage() {
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [orders, setOrders] = useState<OrderItem[]>([]);
   const [claims, setClaims] = useState<Array<{ id: string; claim_number: string; customer_name: string; product_name: string; damage_type: string; status: string; voucher_code?: string }>>([]);
+  const [vouchers, setVouchers] = useState<Array<{ id: string; code: string; discount_pct: number; min_order: number; is_active: boolean }>>([]);
+  const [vCode, setVCode] = useState('');
+  const [vPct, setVPct] = useState('15');
+  const [vMin, setVMin] = useState('0');
   const [rfqs, setRfqs] = useState<Array<{ id: string; rfq_number: string; company_name: string; product_name?: string; qty: number; total_estimate: number; status: string }>>([]);
   const [toast, setToast] = useState('');
 
@@ -94,17 +99,19 @@ export default function OwnerPanelPage() {
   };
 
   const loadAll = async () => {
-    const [pr, or, wr, br, sr] = await Promise.all([
+    const [pr, or, wr, br, sr, vr] = await Promise.all([
       fetch('/api/products?all=1').then((r) => r.json()),
       fetch('/api/orders').then((r) => r.json()),
       fetch('/api/warranty').then((r) => r.json()),
       fetch('/api/b2b').then((r) => r.json()),
       fetch('/api/settings').then((r) => r.json()),
+      fetch('/api/vouchers').then((r) => r.json()),
     ]);
     setProducts(pr.products || []);
     setOrders(or.orders || []);
     setClaims(wr.claims || []);
     setRfqs(br.rfqs || []);
+    setVouchers(vr.vouchers || []);
     if (sr.settings) {
       setBankName(sr.settings.bank_name || 'BCA');
       setBankAccount(sr.settings.bank_account || '');
@@ -341,6 +348,7 @@ export default function OwnerPanelPage() {
           { k: 'overview', label: 'Executive BI & Laporan', icon: <LayoutDashboard className="w-4 h-4" /> },
           { k: 'products', label: `Produk (${products.length})`, icon: <Package className="w-4 h-4" /> },
           { k: 'orders', label: `Pesanan (${orders.length})`, icon: <ShoppingCart className="w-4 h-4" /> },
+          { k: 'vouchers', label: `Voucher (${vouchers.length})`, icon: <Ticket className="w-4 h-4" /> },
           { k: 'warranty', label: `Warranty (${claims.length})`, icon: <ShieldCheck className="w-4 h-4" /> },
           { k: 'b2b', label: `Corporate B2B (${rfqs.length})`, icon: <Building2 className="w-4 h-4" /> },
           { k: 'settings', label: 'QRIS & Keamanan', icon: <Settings className="w-4 h-4" /> },
@@ -539,6 +547,76 @@ export default function OwnerPanelPage() {
                   </div>
                 </div>
               ))}
+            </div>
+          </div>
+        )}
+
+
+        {tab === 'vouchers' && (
+          <div className="space-y-6">
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const res = await fetch('/api/vouchers', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ code: vCode, discountPct: Number(vPct), minOrder: Number(vMin) }),
+                });
+                const d = await res.json();
+                if (!res.ok) { notify(d.error || 'Gagal membuat voucher'); return; }
+                setVCode('');
+                notify(`Kode promo ${d.voucher.code} berhasil dibuat!`);
+                loadAll();
+              }}
+              className="rounded-3xl bg-white border p-6 grid grid-cols-1 sm:grid-cols-3 gap-4"
+            >
+              <h2 className="sm:col-span-3 font-extrabold text-lg flex items-center gap-2"><Ticket className="w-5 h-5" /> Buat Kode Promo / Voucher Baru</h2>
+              <input required placeholder="Kode (mis. GAJIAN20)" value={vCode} onChange={(e) => setVCode(e.target.value)} className="px-3.5 py-2.5 rounded-xl border text-sm uppercase font-mono" />
+              <input required type="number" min={1} max={80} placeholder="Diskon (%)" value={vPct} onChange={(e) => setVPct(e.target.value)} className="px-3.5 py-2.5 rounded-xl border text-sm" />
+              <input type="number" min={0} placeholder="Min. Belanja (Rp, 0 = bebas)" value={vMin} onChange={(e) => setVMin(e.target.value)} className="px-3.5 py-2.5 rounded-xl border text-sm" />
+              <button type="submit" className="sm:col-span-3 py-3 rounded-full bg-[#141414] text-[#F2C811] text-xs font-extrabold uppercase cursor-pointer">
+                Simpan &amp; Aktifkan Kode Promo
+              </button>
+            </form>
+
+            <div className="rounded-3xl bg-white border p-6 space-y-3">
+              <h2 className="font-extrabold text-lg">Daftar Kode Promo Aktif &amp; Nonaktif</h2>
+              {!vouchers.length ? (
+                <p className="text-xs text-neutral-500">Belum ada voucher tersimpan.</p>
+              ) : (
+                vouchers.map((v) => (
+                  <div key={v.id} className="p-4 rounded-2xl border flex flex-wrap justify-between items-center gap-3 text-xs">
+                    <div>
+                      <p className="font-mono font-black text-sm">{v.code} · Diskon {v.discount_pct}%</p>
+                      <p className="text-neutral-500">Min. Belanja: {Number(v.min_order) > 0 ? fmt(v.min_order) : 'Tanpa minimal'} · Status: <strong>{v.is_active ? 'AKTIF' : 'NONAKTIF'}</strong></p>
+                    </div>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await fetch('/api/vouchers', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: v.id, isActive: !v.is_active }) });
+                          notify(`Voucher ${v.code} ${!v.is_active ? 'diaktifkan' : 'dinonaktifkan'}`);
+                          loadAll();
+                        }}
+                        className="px-3 py-1.5 rounded-lg border font-bold cursor-pointer"
+                      >
+                        {v.is_active ? 'Nonaktifkan' : 'Aktifkan'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await fetch(`/api/vouchers?id=${v.id}`, { method: 'DELETE' });
+                          notify(`Voucher ${v.code} dihapus`);
+                          loadAll();
+                        }}
+                        className="p-1.5 text-neutral-400 hover:text-red-600 cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
           </div>
         )}

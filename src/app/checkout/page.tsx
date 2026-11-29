@@ -24,6 +24,8 @@ export default function CheckoutPage() {
   const [courier, setCourier] = useState('JNE Regular (2-3 Hari)');
   const [paymentMethod, setPaymentMethod] = useState<'qris' | 'bank_transfer' | 'cod_outlet'>('qris');
   const [voucher, setVoucher] = useState('');
+  const [appliedPct, setAppliedPct] = useState<number>(0);
+  const [voucherMsg, setVoucherMsg] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [settings, setSettings] = useState<StoreSettings>({});
@@ -47,7 +49,9 @@ export default function CheckoutPage() {
 
   const subtotal = items.reduce((a, b) => a + b.price * b.qty, 0);
   const code = voucher.trim().toUpperCase();
-  const discount = code === 'LINKED15' ? Math.round(subtotal * 0.15) : code.startsWith('WRT35-') ? Math.round(subtotal * 0.35) : 0;
+  const fallbackPct = code === 'LINKED15' ? 15 : code.startsWith('WRT35-') ? 35 : 0;
+  const activePct = appliedPct > 0 ? appliedPct : fallbackPct;
+  const discount = Math.round(subtotal * (activePct / 100));
   const taxable = Math.max(0, subtotal - discount);
   const tax = Math.round(taxable * 0.11);
   const shipping = courier.includes('Click & Collect') || subtotal >= 400000 || subtotal === 0 ? 0 : 18000;
@@ -330,7 +334,40 @@ export default function CheckoutPage() {
                 </div>
               ))}
             </div>
-            <input value={voucher} onChange={(e) => setVoucher(e.target.value)} placeholder="Kode Voucher (coba: LINKED15)" className="w-full px-3.5 py-2 rounded-xl border text-xs uppercase" />
+            <div className="space-y-1.5">
+              <div className="flex gap-2">
+                <input
+                  value={voucher}
+                  onChange={(e) => { setVoucher(e.target.value); setAppliedPct(0); setVoucherMsg(''); }}
+                  placeholder="Kode Voucher (coba: LINKED15)"
+                  className="flex-1 px-3.5 py-2 rounded-xl border text-xs uppercase"
+                />
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (!voucher.trim()) return;
+                    const r = await fetch(`/api/vouchers?code=${encodeURIComponent(voucher.trim())}`);
+                    const d = await r.json();
+                    if (r.ok && d.voucher) {
+                      if (subtotal < Number(d.voucher.min_order || 0)) {
+                        setVoucherMsg(`Minimal belanja Rp ${Math.round(Number(d.voucher.min_order)).toLocaleString('id-ID')} untuk kode ini.`);
+                        setAppliedPct(0);
+                      } else {
+                        setAppliedPct(Number(d.voucher.discount_pct));
+                        setVoucherMsg(`Voucher ${d.voucher.code} aktif (-${d.voucher.discount_pct}%)!`);
+                      }
+                    } else {
+                      setAppliedPct(0);
+                      setVoucherMsg(d.error || 'Kode voucher tidak berlaku.');
+                    }
+                  }}
+                  className="px-4 py-2 rounded-xl bg-[#141414] text-[#F2C811] text-xs font-extrabold uppercase cursor-pointer"
+                >
+                  Pakai
+                </button>
+              </div>
+              {voucherMsg && <p className={`text-[11px] font-bold ${appliedPct > 0 ? 'text-emerald-700' : 'text-red-600'}`}>{voucherMsg}</p>}
+            </div>
             <div className="space-y-1.5 text-xs pt-2 border-t">
               <div className="flex justify-between">
                 <span>Subtotal</span>

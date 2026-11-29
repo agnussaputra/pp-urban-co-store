@@ -91,7 +91,20 @@ export async function POST(req: Request) {
 
     const subtotal = verifiedItems.reduce((a, b) => a + b.price * b.qty, 0);
     const code = (body.voucherCode || '').trim().toUpperCase();
-    const discount = code === 'LINKED15' ? Math.round(subtotal * 0.15) : code.startsWith('WRT35-') ? Math.round(subtotal * 0.35) : 0;
+    let discount = 0;
+    if (code.startsWith('WRT35-')) {
+      discount = Math.round(subtotal * 0.35);
+    } else if (code) {
+      const { rows: vRows } = await pool.query(
+        'SELECT discount_pct, min_order FROM vouchers WHERE UPPER(code) = $1 AND is_active = TRUE',
+        [code]
+      );
+      if (vRows.length && subtotal >= Number(vRows[0].min_order || 0)) {
+        discount = Math.round(subtotal * (Number(vRows[0].discount_pct) / 100));
+      } else if (code === 'LINKED15') {
+        discount = Math.round(subtotal * 0.15);
+      }
+    }
     const taxable = Math.max(0, subtotal - discount);
     const tax = Math.round(taxable * 0.11);
     const shippingCost = body.courier.includes('Click & Collect') || subtotal >= 400000 ? 0 : 18000;

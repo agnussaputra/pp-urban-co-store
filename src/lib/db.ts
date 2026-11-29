@@ -125,6 +125,15 @@ export async function ensureSchemaAndSeed(force = false) {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
+    CREATE TABLE IF NOT EXISTS vouchers (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      code VARCHAR(40) NOT NULL UNIQUE,
+      discount_pct INT NOT NULL CHECK (discount_pct >= 1 AND discount_pct <= 80),
+      min_order NUMERIC(15,2) NOT NULL DEFAULT 0,
+      is_active BOOLEAN NOT NULL DEFAULT TRUE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+
     CREATE TABLE IF NOT EXISTS product_reviews (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
       product_id UUID NOT NULL REFERENCES products(id) ON DELETE CASCADE,
@@ -159,6 +168,14 @@ export async function ensureSchemaAndSeed(force = false) {
     await pool.query(
       `INSERT INTO store_settings (key, value) VALUES ($1, $2) ON CONFLICT (key) DO NOTHING`,
       [k, v]
+    );
+  }
+
+  // Seed default promo vouchers
+  for (const [vc, pct, minOrd] of [['LINKED15', 15, 0], ['WELCOME10', 10, 0]] as const) {
+    await pool.query(
+      `INSERT INTO vouchers (code, discount_pct, min_order, is_active) VALUES ($1, $2, $3, TRUE) ON CONFLICT (code) DO NOTHING`,
+      [vc, pct, minOrd]
     );
   }
 
