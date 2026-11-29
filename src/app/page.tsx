@@ -35,24 +35,24 @@ const fmt = (n: number) => 'Rp ' + Math.round(Number(n)).toLocaleString('id-ID')
 const HERO_SLIDES = [
   {
     image: '/images/hero-trail.jpg',
-    leftTitle: 'OUT & ABOUT',
-    leftSub: 'S/S26 URBAN TRAIL',
+    leftTitle: 'Out & About',
+    leftSub: 'S/S26 Urban Trail',
     rightTitle: 'Out there, linked in style.',
     rightSub: 'Outerwear & Trail Series',
     href: '/collections',
   },
   {
     image: '/images/hero-camp.jpg',
-    leftTitle: 'RIDGE SERIES',
-    leftSub: 'MISTY SUMMIT DROP',
+    leftTitle: 'Ridge Series',
+    leftSub: 'Misty Summit Drop',
     rightTitle: 'Built for every elevation.',
     rightSub: 'Anorak & Weekender 45L',
     href: '/collections?cat=Outerwear',
   },
   {
     image: '/images/hero-editorial.jpg',
-    leftTitle: 'CITY TO TRAIL',
-    leftSub: 'WATERPROOF 10.000MM',
+    leftTitle: 'City to Trail',
+    leftSub: 'Waterproof 10.000mm',
     rightTitle: 'Lifetime Warranty Gear.',
     rightSub: 'Parka, Windbreaker & Bags',
     href: '/lookbook',
@@ -60,10 +60,10 @@ const HERO_SLIDES = [
 ];
 
 const CATEGORIES = [
-  { name: 'Outerwear', desc: 'Parka, Windbreaker & Anorak 10K', image: '/images/prod-anorak.jpg' },
-  { name: 'Bags', desc: 'Rucksack 28L, Sling 5L & Duffel 45L', image: '/images/prod-duffel.jpg' },
-  { name: 'Apparel', desc: 'Cargo Ripstop, Overshirt & Boxy Tee', image: '/images/prod-cargo.jpg' },
-  { name: 'Accessories', desc: 'Camp Cap 5-Panel & Trail Tumbler', image: '/images/prod-cap.jpg' },
+  { name: 'Outerwear', desc: 'Parka, Windbreaker & Anorak', image: '/images/prod-anorak.jpg' },
+  { name: 'Bags', desc: 'Rucksack 28L, Sling 5L & Duffel', image: '/images/prod-duffel.jpg' },
+  { name: 'Apparel', desc: 'Cargo Ripstop, Flannel & Tee', image: '/images/prod-cargo.jpg' },
+  { name: 'Accessories', desc: 'Camp Cap & Trail Tumbler', image: '/images/prod-cap.jpg' },
 ];
 
 const FAQS = [
@@ -117,80 +117,86 @@ export default function HomePage() {
 
   return (
     <main>
-      {/* Full-Screen Editorial Hero Carousel ala Humblezing */}
-      <section className="relative h-[78vh] min-h-[540px] max-h-[760px] overflow-hidden bg-[#141414]">
+      {/* Full-Screen Editorial Hero ala Humblezing — Tanpa Kotak Putih */}
+      <section className="relative h-[82vh] min-h-[540px] max-h-[780px] overflow-hidden bg-[#181818]">
         <img
           key={slide.image}
           src={slide.image}
           alt={slide.leftTitle}
           className="w-full h-full object-cover object-center transition duration-700"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/35 to-black/25" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-black/30 to-black/65" />
 
-        {/* Panah Kiri & Kanan Bulat Putih seperti Humblezing */}
+        {/* Panah Kiri & Kanan Minimalis seperti Humblezing */}
         <button
           type="button"
           aria-label="Slide sebelumnya"
           onClick={() => setSlideIdx((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
-          className="absolute left-4 sm:left-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-black flex items-center justify-center shadow-lg cursor-pointer transition"
+          className="absolute left-4 sm:left-7 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/85 hover:bg-white text-black flex items-center justify-center shadow-md cursor-pointer transition"
         >
-          <ChevronLeft className="w-5 h-5" />
+          <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
         </button>
         <button
           type="button"
           aria-label="Slide berikutnya"
           onClick={() => setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length)}
-          className="absolute right-4 sm:right-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-black flex items-center justify-center shadow-lg cursor-pointer transition"
+          className="absolute right-4 sm:right-7 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/85 hover:bg-white text-black flex items-center justify-center shadow-md cursor-pointer transition"
         >
-          <ChevronRight className="w-5 h-5" />
+          <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
         </button>
 
-        {/* Konten 3 Kolom Tengah-Panggung ala Humblezing */}
+        {/* Editorial 3-Kolom Bersih Tanpa Kotak Putih */}
         <div className="absolute inset-0 z-10 max-w-7xl mx-auto px-14 sm:px-20 flex flex-col justify-center">
-          <div className="grid grid-cols-1 md:grid-cols-3 items-center gap-6 text-white text-center md:text-left">
-            {/* Kiri: Judul Kampanye */}
+          <div className="grid grid-cols-1 md:grid-cols-3 items-center gap-8 text-white text-center md:text-left">
+            {/* Kiri: Judul Kampanye Serif Miring */}
             <div className="space-y-1">
-              <p className="text-[11px] font-extrabold uppercase tracking-[0.25em] text-[#F2C811]">{slide.leftSub}</p>
-              <h2 className="text-3xl sm:text-4xl font-black italic tracking-tight drop-shadow">{slide.leftTitle}</h2>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-white/80">{slide.leftSub}</p>
+              <h2 className="font-serif italic text-3xl sm:text-5xl font-semibold tracking-tight drop-shadow-sm">
+                {slide.leftTitle}
+              </h2>
             </div>
 
-            {/* Tengah: Brand Identity Besar & Jelas */}
+            {/* Tengah: Logo Transparan + Wordmark Serif Editorial */}
             <div className="flex flex-col items-center text-center">
-              <div className="bg-white/95 px-4 py-2 rounded-2xl shadow-xl mb-3">
-                <img src="/images/logo-pp-urban-co.jpg" alt="P&P Urban Co." className="h-12 sm:h-14 w-auto object-contain" />
-              </div>
-              <h1 className="text-3xl sm:text-5xl font-black tracking-tight drop-shadow-lg">P&amp;P Urban Co.</h1>
-              <p className="text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.3em] text-[#F2C811] mt-1">
-                LINKED IN STYLE
+              <img
+                src="/images/logo-icon-transparent.png"
+                alt="P&P Urban Co."
+                className="h-11 sm:h-14 w-auto object-contain drop-shadow-[0_4px_16px_rgba(0,0,0,0.45)] mb-2"
+              />
+              <h1 className="font-serif text-3xl sm:text-[42px] font-semibold tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)] leading-none">
+                P&amp;P Urban Co.
+              </h1>
+              <p className="text-[10px] font-medium uppercase tracking-[0.34em] text-white/85 mt-2">
+                Linked In Style
               </p>
             </div>
 
-            {/* Kanan: Tagline & CTA */}
-            <div className="md:text-right space-y-2">
-              <p className="text-lg sm:text-xl font-extrabold drop-shadow">{slide.rightTitle}</p>
-              <p className="text-xs text-neutral-200">{slide.rightSub}</p>
-              <div className="pt-2 flex md:justify-end justify-center gap-2">
+            {/* Kanan: Subjudul Editorial & Tombol Halus */}
+            <div className="md:text-right space-y-2.5">
+              <p className="text-base sm:text-lg font-medium text-white drop-shadow-sm">{slide.rightTitle}</p>
+              <p className="text-xs text-white/80 tracking-wide">{slide.rightSub}</p>
+              <div className="pt-1 flex md:justify-end justify-center">
                 <Link
                   href={slide.href}
-                  className="inline-flex items-center gap-2 bg-[#F2C811] hover:bg-[#e0b80d] text-black font-extrabold text-xs uppercase tracking-wider px-5 py-3 rounded-full shadow-lg"
+                  className="inline-flex items-center gap-2 border border-white/80 bg-black/20 hover:bg-white hover:text-[#181818] backdrop-blur-xs text-white font-semibold text-[11px] uppercase tracking-[0.16em] px-6 py-3 rounded-full transition"
                 >
-                  Belanja Sekarang <ArrowRight className="w-4 h-4" />
+                  Jelajahi Koleksi <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Indikator Slide di Bawah */}
-        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+        {/* Indikator Slide Halus */}
+        <div className="absolute bottom-7 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
           {HERO_SLIDES.map((s, idx) => (
             <button
               key={s.leftTitle}
               type="button"
               aria-label={`Slide ${idx + 1}`}
               onClick={() => setSlideIdx(idx)}
-              className={`h-2 rounded-full transition-all cursor-pointer ${
-                idx === slideIdx ? 'w-8 bg-[#F2C811]' : 'w-2 bg-white/60 hover:bg-white'
+              className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                idx === slideIdx ? 'w-8 bg-white' : 'w-2 bg-white/45 hover:bg-white/80'
               }`}
             />
           ))}
@@ -198,32 +204,32 @@ export default function HomePage() {
       </section>
 
       {/* Value Props Trust Bar */}
-      <section className="bg-white border-b border-neutral-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-          <div className="flex items-center gap-3"><CloudRain className="w-5 h-5 text-[#CA8A04]" /><div><p className="font-bold">Waterproof 10K</p><p className="text-neutral-500">Seam-sealed Taslan</p></div></div>
-          <div className="flex items-center gap-3"><ShieldCheck className="w-5 h-5 text-[#CA8A04]" /><div><p className="font-bold">Lifetime Warranty</p><p className="text-neutral-500">Reparasi Outerwear &amp; Bags</p></div></div>
-          <div className="flex items-center gap-3"><Truck className="w-5 h-5 text-[#CA8A04]" /><div><p className="font-bold">Gratis Ongkir</p><p className="text-neutral-500">Min. belanja Rp 400.000</p></div></div>
-          <div className="flex items-center gap-3"><Briefcase className="w-5 h-5 text-[#CA8A04]" /><div><p className="font-bold">Corporate / B2B</p><p className="text-neutral-500">Custom Logo MOQ 24 pcs</p></div></div>
+      <section className="bg-white border-b border-neutral-200/70">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-2 lg:grid-cols-4 gap-5 text-xs">
+          <div className="flex items-center gap-3.5"><CloudRain className="w-5 h-5 text-neutral-700 shrink-0" /><div><p className="font-semibold text-[#181818]">Waterproof 10K</p><p className="text-neutral-500 text-[11px]">Seam-sealed Taslan Crinkle</p></div></div>
+          <div className="flex items-center gap-3.5"><ShieldCheck className="w-5 h-5 text-neutral-700 shrink-0" /><div><p className="font-semibold text-[#181818]">Lifetime Warranty</p><p className="text-neutral-500 text-[11px]">Reparasi Outerwear &amp; Bags</p></div></div>
+          <div className="flex items-center gap-3.5"><Truck className="w-5 h-5 text-neutral-700 shrink-0" /><div><p className="font-semibold text-[#181818]">Gratis Ongkir</p><p className="text-neutral-500 text-[11px]">Min. belanja Rp 400.000</p></div></div>
+          <div className="flex items-center gap-3.5"><Briefcase className="w-5 h-5 text-neutral-700 shrink-0" /><div><p className="font-semibold text-[#181818]">Corporate / B2B</p><p className="text-neutral-500 text-[11px]">Custom Logo MOQ 24 pcs</p></div></div>
         </div>
       </section>
 
       {/* Shop by Category */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14">
-        <div className="flex items-end justify-between mb-6">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16">
+        <div className="flex items-end justify-between mb-8">
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-widest text-neutral-500">BELANJA PER KATEGORI</p>
-            <h2 className="text-2xl sm:text-3xl font-black mt-1">Explore Our Gear</h2>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-neutral-500">Kategori</p>
+            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#181818] mt-1">Explore Our Gear</h2>
           </div>
-          <Link href="/collections" className="text-xs font-bold underline">Semua Kategori →</Link>
+          <Link href="/collections" className="text-xs font-semibold text-neutral-600 hover:text-black underline underline-offset-4">Semua Kategori →</Link>
         </div>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
           {CATEGORIES.map((c) => (
-            <Link key={c.name} href={`/collections?cat=${c.name}`} className="group relative rounded-3xl overflow-hidden aspect-[4/5] bg-neutral-900">
-              <img src={c.image} alt={c.name} className="w-full h-full object-cover opacity-85 group-hover:scale-105 transition duration-500" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
-              <div className="absolute bottom-4 left-4 right-4 text-white">
-                <p className="font-black text-lg">{c.name}</p>
-                <p className="text-[11px] text-neutral-200">{c.desc}</p>
+            <Link key={c.name} href={`/collections?cat=${c.name}`} className="group relative rounded-2xl overflow-hidden aspect-[4/5] bg-neutral-900">
+              <img src={c.image} alt={c.name} className="w-full h-full object-cover opacity-90 group-hover:scale-105 transition duration-700" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
+              <div className="absolute bottom-5 left-5 right-5 text-white">
+                <p className="font-serif text-xl font-semibold">{c.name}</p>
+                <p className="text-[11px] text-white/80 mt-0.5">{c.desc}</p>
               </div>
             </Link>
           ))}
@@ -231,13 +237,13 @@ export default function HomePage() {
       </section>
 
       {/* Top Picks Collection */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="flex items-end justify-between mb-8">
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-widest text-neutral-500">KOLEKSI PILIHAN S/S26</p>
-            <h2 className="text-2xl sm:text-3xl font-black mt-1">Top Picks Collection</h2>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-neutral-500">Koleksi Pilihan S/S26</p>
+            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#181818] mt-1">Top Picks Collection</h2>
           </div>
-          <Link href="/collections" className="text-xs font-bold underline">Lihat Semua ({products.length}) →</Link>
+          <Link href="/collections" className="text-xs font-semibold text-neutral-600 hover:text-black underline underline-offset-4">Lihat Semua ({products.length}) →</Link>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -249,14 +255,14 @@ export default function HomePage() {
               : 0;
 
             return (
-              <article key={p.id} className="group rounded-3xl bg-white border border-neutral-200 overflow-hidden shadow-xs hover:shadow-xl transition flex flex-col">
+              <article key={p.id} className="group rounded-2xl bg-white border border-neutral-200/80 overflow-hidden hover:shadow-lg transition duration-300 flex flex-col">
                 <div className="relative aspect-[3/4] overflow-hidden bg-neutral-100">
                   <Link href={`/products/${p.slug}`} className="block w-full h-full">
-                    <img src={p.image_url} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                    <img src={p.image_url} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
                   </Link>
-                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#141414]/90 text-[#F2C811] text-[10px] font-extrabold">{p.badge}</span>
+                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#181818]/85 text-white text-[10px] font-semibold tracking-wider uppercase">{p.badge}</span>
                   {discPct > 0 && (
-                    <span className="absolute bottom-3 left-3 px-2 py-0.5 rounded-md bg-red-600 text-white text-[10px] font-extrabold">-{discPct}%</span>
+                    <span className="absolute bottom-3 left-3 px-2 py-0.5 rounded bg-red-600 text-white text-[10px] font-bold">-{discPct}%</span>
                   )}
                   <button
                     type="button"
@@ -265,17 +271,17 @@ export default function HomePage() {
                       toggleWish({ productId: p.id, slug: p.slug, name: p.name, price: Number(p.price), imageUrl: p.image_url, category: p.category });
                       notify(isWished ? 'Dihapus dari Favorit' : 'Disimpan ke Favorit');
                     }}
-                    className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 hover:bg-white flex items-center justify-center shadow-xs cursor-pointer"
+                    className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 hover:bg-white flex items-center justify-center shadow-xs cursor-pointer transition"
                   >
                     <Heart className={`w-4 h-4 ${isWished ? 'fill-red-500 text-red-500' : 'text-neutral-700'}`} />
                   </button>
                 </div>
                 <div className="p-4 flex-1 flex flex-col justify-between">
                   <div>
-                    <p className="text-[11px] font-bold uppercase text-neutral-400">{p.category} · Stok {p.stock}</p>
-                    <Link href={`/products/${p.slug}`} className="font-bold text-base mt-0.5 block hover:underline">{p.name}</Link>
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">{p.category} · Stok {p.stock}</p>
+                    <Link href={`/products/${p.slug}`} className="font-semibold text-[15px] text-[#181818] mt-1 block hover:underline underline-offset-2">{p.name}</Link>
                     <div className="flex items-baseline gap-2 mt-2">
-                      <span className="font-extrabold text-base">{fmt(p.price)}</span>
+                      <span className="font-bold text-sm text-[#181818]">{fmt(p.price)}</span>
                       {p.compare_at_price && Number(p.compare_at_price) > Number(p.price) && (
                         <span className="text-xs text-neutral-400 line-through">{fmt(p.compare_at_price)}</span>
                       )}
@@ -287,9 +293,9 @@ export default function HomePage() {
                       addItem({ productId: p.id, sku: p.sku, name: p.name, slug: p.slug, size: defaultSize, price: Number(p.price), imageUrl: p.image_url, qty: 1 });
                       notify(`${p.name} (${defaultSize}) masuk keranjang`);
                     }}
-                    className="mt-4 w-full py-2.5 rounded-xl bg-[#141414] hover:bg-neutral-800 text-[#F2C811] text-xs font-extrabold uppercase tracking-wider cursor-pointer"
+                    className="mt-4 w-full py-2.5 rounded-xl bg-[#181818] hover:bg-neutral-800 text-white text-[11px] font-semibold uppercase tracking-wider cursor-pointer transition"
                   >
-                    + Tambah ke Cart
+                    + Tambah ke Keranjang
                   </button>
                 </div>
               </article>
@@ -298,11 +304,11 @@ export default function HomePage() {
         </div>
 
         {/* Promo Voucher Strip */}
-        <div className="mt-14 rounded-3xl bg-[#FEF9DB] border border-[#F2C811] p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div className="mt-16 rounded-3xl bg-[#F4F1E8] border border-neutral-200 p-7 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
           <div>
-            <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#92400E]">PROMO MEMBER S/S26</span>
-            <h3 className="text-xl sm:text-2xl font-black mt-1">Diskon 15% Semua Produk + Gratis Ongkir</h3>
-            <p className="text-xs text-neutral-700 mt-1">Masukkan kode promo di halaman Checkout untuk potongan langsung 15%.</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-neutral-500">Promo Member S/S26</p>
+            <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-[#181818] mt-1">Diskon 15% Semua Produk + Gratis Ongkir</h3>
+            <p className="text-xs text-neutral-600 mt-1.5">Salin kode promo di samping lalu tempel di halaman Checkout.</p>
           </div>
           <button
             type="button"
@@ -312,7 +318,7 @@ export default function HomePage() {
               notify('Kode promo LINKED15 berhasil disalin!');
               setTimeout(() => setCopiedPromo(false), 2500);
             }}
-            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#141414] text-[#F2C811] font-mono font-extrabold text-xs uppercase cursor-pointer shrink-0"
+            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#181818] hover:bg-neutral-800 text-[#F2C811] font-mono font-bold text-xs uppercase tracking-wider cursor-pointer shrink-0 transition"
           >
             {copiedPromo ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
             {copiedPromo ? 'LINKED15 DISALIN' : 'SALIN KODE: LINKED15'}
@@ -321,46 +327,46 @@ export default function HomePage() {
 
         {/* Lifetime Warranty & B2B */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-12">
-          <div className="rounded-3xl bg-[#141414] text-white p-8 flex flex-col justify-between">
+          <div className="rounded-3xl bg-[#181818] text-white p-8 sm:p-10 flex flex-col justify-between">
             <div>
-              <span className="text-[11px] font-bold uppercase text-[#F2C811]">Purna Jual Resmi</span>
-              <h3 className="text-2xl font-extrabold mt-2">Lifetime Warranty Repair</h3>
-              <p className="text-sm text-neutral-300 mt-2">Reparasi jahitan, resleting YKK, dan buckle gratis (14–21 hari kerja) atau voucher kompensasi 35% untuk Outerwear &amp; Bags.</p>
+              <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#F2C811]">Purna Jual Resmi</span>
+              <h3 className="font-serif text-2xl sm:text-3xl font-semibold mt-2">Lifetime Warranty Repair</h3>
+              <p className="text-sm text-neutral-300 mt-3 leading-relaxed">Reparasi jahitan, resleting YKK, dan buckle gratis (14–21 hari kerja) atau voucher kompensasi 35% untuk Outerwear &amp; Bags.</p>
             </div>
-            <Link href="/lifetime-warranty" className="mt-6 self-start bg-[#F2C811] text-black font-extrabold text-xs uppercase px-5 py-3 rounded-full">Ajukan Klaim →</Link>
+            <Link href="/lifetime-warranty" className="mt-7 self-start border border-white/70 hover:bg-white hover:text-[#181818] text-white font-semibold text-xs uppercase tracking-wider px-6 py-3 rounded-full transition">Ajukan Klaim →</Link>
           </div>
-          <div className="rounded-3xl bg-white border border-neutral-200 p-8 flex flex-col justify-between">
+          <div className="rounded-3xl bg-white border border-neutral-200/80 p-8 sm:p-10 flex flex-col justify-between">
             <div>
-              <span className="text-[11px] font-bold uppercase text-neutral-500">B2B &amp; Custom Apparel</span>
-              <h3 className="text-2xl font-extrabold mt-2">Corporate &amp; Community Order</h3>
-              <p className="text-sm text-neutral-600 mt-2">Seragam jaket outdoor &amp; tas custom bordir logo mulai 24 pcs dengan harga grosir bertingkat dan faktur pajak resmi.</p>
+              <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-neutral-500">B2B &amp; Custom Apparel</span>
+              <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-[#181818] mt-2">Corporate &amp; Community Order</h3>
+              <p className="text-sm text-neutral-600 mt-3 leading-relaxed">Seragam jaket outdoor &amp; tas custom bordir logo mulai 24 pcs dengan harga grosir bertingkat dan faktur pajak resmi.</p>
             </div>
-            <Link href="/corporate" className="mt-6 self-start bg-[#141414] text-[#F2C811] font-extrabold text-xs uppercase px-5 py-3 rounded-full">Hitung Estimasi B2B →</Link>
+            <Link href="/corporate" className="mt-7 self-start bg-[#181818] hover:bg-neutral-800 text-white font-semibold text-xs uppercase tracking-wider px-6 py-3 rounded-full transition">Hitung Estimasi B2B →</Link>
           </div>
         </div>
 
         {/* FAQ Accordion */}
-        <div className="mt-14 rounded-3xl bg-white border p-6 sm:p-8 space-y-4">
-          <h3 className="text-2xl font-black">Pertanyaan yang Sering Diajukan</h3>
-          <div className="divide-y">
+        <div className="mt-14 rounded-3xl bg-white border border-neutral-200/80 p-7 sm:p-10 space-y-4">
+          <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-[#181818]">Pertanyaan yang Sering Diajukan</h3>
+          <div className="divide-y divide-neutral-200/70">
             {FAQS.map((f, idx) => (
-              <div key={f.q} className="py-3.5">
+              <div key={f.q} className="py-4">
                 <button
                   type="button"
                   onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
-                  className="w-full flex items-center justify-between text-left font-bold text-sm gap-4 cursor-pointer"
+                  className="w-full flex items-center justify-between text-left font-semibold text-sm text-[#181818] gap-4 cursor-pointer"
                 >
                   <span>{f.q}</span>
-                  <ChevronDown className={`w-4 h-4 shrink-0 transition ${openFaq === idx ? 'rotate-180' : ''}`} />
+                  <ChevronDown className={`w-4 h-4 text-neutral-500 shrink-0 transition ${openFaq === idx ? 'rotate-180' : ''}`} />
                 </button>
-                {openFaq === idx && <p className="text-xs text-neutral-600 mt-2 leading-relaxed">{f.a}</p>}
+                {openFaq === idx && <p className="text-xs text-neutral-600 mt-2.5 leading-relaxed">{f.a}</p>}
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {toast && <div className="fixed bottom-5 right-5 z-50 bg-[#141414] text-[#F2C811] px-4 py-3 rounded-2xl text-xs font-bold shadow-xl">{toast}</div>}
+      {toast && <div className="fixed bottom-5 right-5 z-50 bg-[#181818] text-white px-4 py-3 rounded-2xl text-xs font-semibold shadow-xl">{toast}</div>}
     </main>
   );
 }

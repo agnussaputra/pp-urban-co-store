@@ -1,2 +1,13 @@
 @import "tailwindcss";
-body { background-color: #F7F6F2; color: #141414; font-family: Inter, system-ui, -apple-system, sans-serif; }
+
+@theme inline {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-playfair), Georgia, Cambria, serif;
+}
+
+body {
+  background-color: #FAF9F6;
+  color: #1A1A1A;
+  font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
