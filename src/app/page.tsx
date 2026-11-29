@@ -3,7 +3,7 @@ import HomeClient from '@/components/HomeClient';
 import { ensureSchemaAndSeed, getPool, hasDatabase } from '@/lib/db';
 import { INITIAL_CATALOG, CatalogProduct } from '@/lib/catalog';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export default async function HomePage() {
   let initialProducts: CatalogProduct[] = INITIAL_CATALOG;

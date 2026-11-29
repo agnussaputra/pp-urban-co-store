@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { ensureSchemaAndSeed, getPool, hasDatabase } from '@/lib/db';
 import { getSessionUser } from '@/lib/auth';
 
@@ -51,5 +52,6 @@ export async function PATCH(req: Request) {
       );
     }
   }
+  revalidatePath('/');
   return NextResponse.json({ ok: true });
 }
