@@ -14,6 +14,7 @@ import {
   Eye,
   X,
   KeyRound,
+  Download,
 } from 'lucide-react';
 
 type Tab = 'overview' | 'products' | 'orders' | 'warranty' | 'b2b' | 'settings';
@@ -35,11 +36,13 @@ interface OrderItem {
   id: string;
   order_number: string;
   customer_name: string;
+  customer_email?: string;
   grand_total: number;
   payment_status: string;
   order_status: string;
   tracking_number?: string;
   payment_proof_url?: string;
+  created_at?: string;
 }
 
 export default function OwnerPanelPage() {
@@ -48,7 +51,7 @@ export default function OwnerPanelPage() {
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [orders, setOrders] = useState<OrderItem[]>([]);
   const [claims, setClaims] = useState<Array<{ id: string; claim_number: string; customer_name: string; product_name: string; damage_type: string; status: string; voucher_code?: string }>>([]);
-  const [rfqs, setRfqs] = useState<Array<{ id: string; rfq_number: string; company_name: string; qty: number; total_estimate: number; status: string }>>([]);
+  const [rfqs, setRfqs] = useState<Array<{ id: string; rfq_number: string; company_name: string; product_name?: string; qty: number; total_estimate: number; status: string }>>([]);
   const [toast, setToast] = useState('');
 
   // Add product form
@@ -60,10 +63,7 @@ export default function OwnerPanelPage() {
   const [pDesc, setPDesc] = useState('Material tahan air 10.000mm dengan jahitan seam-sealed dan Lifetime Warranty.');
   const [pImg, setPImg] = useState('/images/prod-parka.jpg');
 
-  // Edit product modal
   const [editProd, setEditProd] = useState<ProductItem | null>(null);
-
-  // Payment proof preview modal
   const [proofModal, setProofModal] = useState<{ orderNo: string; url: string } | null>(null);
 
   // Store settings
@@ -205,6 +205,39 @@ export default function OwnerPanelPage() {
     loadAll();
   };
 
+  const updateRfq = async (id: string, status: string) => {
+    await fetch('/api/b2b', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, status }),
+    });
+    notify(`Status RFQ B2B diperbarui: ${status}`);
+    loadAll();
+  };
+
+  const exportOrdersCsv = () => {
+    const header = ['Order Number', 'Pelanggan', 'Email', 'Total (IDR)', 'Status Bayar', 'Status Pesanan', 'Nomor Resi', 'Tanggal'];
+    const rows = orders.map((o) => [
+      o.order_number,
+      `"${(o.customer_name || '').replace(/"/g, '""')}"`,
+      o.customer_email || '',
+      Math.round(Number(o.grand_total || 0)),
+      o.payment_status,
+      o.order_status,
+      o.tracking_number || '-',
+      o.created_at ? new Date(o.created_at).toLocaleDateString('id-ID') : '',
+    ]);
+    const csv = [header.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `laporan-penjualan-pp-urban-co-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    notify('Laporan Penjualan (.CSV) berhasil diunduh!');
+  };
+
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     const res = await fetch('/api/settings', {
@@ -247,7 +280,7 @@ export default function OwnerPanelPage() {
         <div className="rounded-3xl bg-white border p-8 space-y-4">
           <h1 className="text-2xl font-extrabold">Akses Khusus Owner</h1>
           <p className="text-sm text-neutral-600">
-            Silakan login menggunakan akun Owner (<code>bastukagnus@gmail.com</code>) untuk mengelola katalog produk, pesanan, QRIS, dan keuangan.
+            Silakan login menggunakan akun Owner (<code>bastukagnus@gmail.com</code>) untuk mengelola katalog produk, pesanan, QRIS, dan laporan penjualan.
           </p>
           <Link href="/login" className="inline-block px-6 py-3 rounded-full bg-[#141414] text-[#F2C811] text-xs font-extrabold uppercase">
             Login sebagai Owner →
@@ -258,13 +291,20 @@ export default function OwnerPanelPage() {
   }
 
   const totalRev = orders.reduce((a, b) => a + Number(b.grand_total || 0), 0);
+  const paidRev = orders.filter((o) => o.payment_status === 'paid' || o.order_status === 'paid' || o.order_status === 'shipped' || o.order_status === 'delivered').reduce((a, b) => a + Number(b.grand_total || 0), 0);
+  const statusCounts = [
+    { label: 'Menunggu Bayar', count: orders.filter((o) => o.order_status === 'pending_payment').length, color: 'bg-amber-400' },
+    { label: 'Lunas / Diproses', count: orders.filter((o) => o.order_status === 'paid').length, color: 'bg-emerald-500' },
+    { label: 'Dikirim', count: orders.filter((o) => o.order_status === 'shipped').length, color: 'bg-blue-500' },
+    { label: 'Selesai', count: orders.filter((o) => o.order_status === 'delivered').length, color: 'bg-[#141414]' },
+  ];
 
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
       <aside className="lg:col-span-3 rounded-3xl bg-[#141414] text-white p-6 space-y-2 h-fit">
         <p className="text-[11px] uppercase tracking-widest text-[#F2C811] font-bold mb-3">Owner Backoffice (Live DB)</p>
         {[
-          { k: 'overview', label: 'Executive BI', icon: <LayoutDashboard className="w-4 h-4" /> },
+          { k: 'overview', label: 'Executive BI & Laporan', icon: <LayoutDashboard className="w-4 h-4" /> },
           { k: 'products', label: `Produk (${products.length})`, icon: <Package className="w-4 h-4" /> },
           { k: 'orders', label: `Pesanan (${orders.length})`, icon: <ShoppingCart className="w-4 h-4" /> },
           { k: 'warranty', label: `Warranty (${claims.length})`, icon: <ShieldCheck className="w-4 h-4" /> },
@@ -291,23 +331,64 @@ export default function OwnerPanelPage() {
             <p className="text-xs text-neutral-500">Total Omzet DB</p>
             <p className="text-lg font-extrabold mt-1">{fmt(totalRev)}</p>
           </div>
+          <div className="rounded-2xl bg-white border border-t-4 border-t-emerald-600 p-4">
+            <p className="text-xs text-neutral-500">Omzet Terbayar</p>
+            <p className="text-lg font-extrabold mt-1 text-emerald-700">{fmt(paidRev)}</p>
+          </div>
           <div className="rounded-2xl bg-white border border-t-4 border-t-[#141414] p-4">
             <p className="text-xs text-neutral-500">Produk Live</p>
             <p className="text-lg font-extrabold mt-1">{products.length}</p>
           </div>
-          <div className="rounded-2xl bg-white border border-t-4 border-t-amber-500 p-4">
-            <p className="text-xs text-neutral-500">Pesanan Masuk</p>
-            <p className="text-lg font-extrabold mt-1">{orders.length}</p>
-          </div>
           <div className="rounded-2xl bg-white border border-t-4 border-t-indigo-600 p-4">
-            <p className="text-xs text-neutral-500">Garansi &amp; B2B</p>
-            <p className="text-lg font-extrabold mt-1">{claims.length + rfqs.length}</p>
+            <p className="text-xs text-neutral-500">Pesanan / Garansi / B2B</p>
+            <p className="text-lg font-extrabold mt-1">{orders.length} / {claims.length} / {rfqs.length}</p>
           </div>
         </div>
 
+        {tab === 'overview' && (
+          <div className="rounded-3xl bg-white border p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="font-extrabold text-lg">Ringkasan Distribusi Pesanan</h2>
+                <p className="text-xs text-neutral-500">Data langsung dari database PostgreSQL Supabase.</p>
+              </div>
+              <button
+                type="button"
+                onClick={exportOrdersCsv}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#141414] text-[#F2C811] text-xs font-extrabold uppercase cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" /> Export Laporan (.CSV / Excel)
+              </button>
+            </div>
+            <div className="space-y-3">
+              {statusCounts.map((s) => {
+                const pct = orders.length ? Math.round((s.count / orders.length) * 100) : 0;
+                return (
+                  <div key={s.label} className="space-y-1">
+                    <div className="flex justify-between text-xs font-bold">
+                      <span>{s.label}</span>
+                      <span>{s.count} pesanan ({pct}%)</span>
+                    </div>
+                    <div className="w-full h-2.5 rounded-full bg-neutral-100 overflow-hidden">
+                      <div className={`h-full rounded-full ${s.color}`} style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {(tab === 'overview' || tab === 'orders') && (
           <div className="rounded-3xl bg-white border p-6 overflow-x-auto">
-            <h2 className="font-extrabold text-lg mb-4">Daftar Pesanan Masuk (PostgreSQL Live)</h2>
+            <div className="flex items-center justify-between mb-4 gap-3">
+              <h2 className="font-extrabold text-lg">Daftar Pesanan Masuk (PostgreSQL Live)</h2>
+              {tab === 'orders' && (
+                <button type="button" onClick={exportOrdersCsv} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border text-xs font-bold cursor-pointer hover:bg-neutral-50">
+                  <Download className="w-3.5 h-3.5" /> CSV
+                </button>
+              )}
+            </div>
             {!orders.length ? (
               <p className="text-xs text-neutral-500">Belum ada pesanan masuk.</p>
             ) : (
@@ -455,14 +536,25 @@ export default function OwnerPanelPage() {
               <p className="text-xs text-neutral-500">Belum ada pengajuan RFQ.</p>
             ) : (
               rfqs.map((r) => (
-                <div key={r.id} className="p-4 rounded-2xl border flex justify-between items-center text-xs">
+                <div key={r.id} className="p-4 rounded-2xl border flex flex-wrap justify-between items-center gap-3 text-xs">
                   <div>
                     <p className="font-bold text-sm">
                       {r.rfq_number} · {r.company_name}
                     </p>
                     <p className="text-neutral-500">
-                      {r.qty} pcs · Estimasi {fmt(r.total_estimate)} · Status: <strong>{r.status}</strong>
+                      {r.product_name || 'Custom Order'} · {r.qty} pcs · Estimasi {fmt(r.total_estimate)} · Status: <strong className="uppercase">{r.status}</strong>
                     </p>
+                  </div>
+                  <div className="flex gap-2">
+                    <button type="button" onClick={() => updateRfq(r.id, 'approved')} className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold cursor-pointer">
+                      Setujui
+                    </button>
+                    <button type="button" onClick={() => updateRfq(r.id, 'in_production')} className="px-3 py-1.5 rounded-lg bg-[#141414] text-[#F2C811] font-bold cursor-pointer">
+                      Produksi
+                    </button>
+                    <button type="button" onClick={() => updateRfq(r.id, 'completed')} className="px-3 py-1.5 rounded-lg bg-neutral-200 font-bold cursor-pointer">
+                      Selesai
+                    </button>
                   </div>
                 </div>
               ))
@@ -474,7 +566,7 @@ export default function OwnerPanelPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <form onSubmit={handleSaveSettings} className="rounded-3xl bg-white border p-6 space-y-4">
               <h2 className="font-extrabold text-lg">Rekening &amp; QRIS Toko</h2>
-              <p className="text-xs text-neutral-500">Informasi ini otomatis tampil di halaman Checkout agar pembeli bisa langsung scan QRIS atau transfer bank.</p>
+              <p className="text-xs text-neutral-500">Informasi ini otomatis tampil di halaman Checkout dan tombol Chat WA Admin.</p>
               <div>
                 <label className="block text-xs font-bold mb-1">Nama Bank</label>
                 <input value={bankName} onChange={(e) => setBankName(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />

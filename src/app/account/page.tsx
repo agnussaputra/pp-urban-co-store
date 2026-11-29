@@ -2,26 +2,54 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { Package, Heart, KeyRound } from 'lucide-react';
+import { useWishlistStore } from '@/store/wishlistStore';
 
 export default function AccountPage() {
   const router = useRouter();
+  const [tab, setTab] = useState<'orders' | 'wishlist' | 'security'>('orders');
   const [user, setUser] = useState<{ fullName: string; email: string; role: string } | null>(null);
-  const [orders, setOrders] = useState<Array<{ id: string; order_number: string; grand_total: number; order_status: string; tracking_number?: string }>>([]);
+  const [orders, setOrders] = useState<Array<{ id: string; order_number: string; grand_total: number; order_status: string; payment_status: string; tracking_number?: string }>>([]);
+  const wishItems = useWishlistStore((s) => s.items);
+  const [curPass, setCurPass] = useState('');
+  const [newPass, setNewPass] = useState('');
+  const [msg, setMsg] = useState('');
 
   useEffect(() => {
-    fetch('/api/auth/me').then((r) => r.json()).then((d) => {
-      if (!d.user) router.push('/login');
-      else {
-        setUser(d.user);
-        fetch('/api/orders').then((r) => r.json()).then((o) => setOrders(o.orders || []));
-      }
-    });
+    fetch('/api/auth/me')
+      .then((r) => r.json())
+      .then((d) => {
+        if (!d.user) router.push('/login');
+        else {
+          setUser(d.user);
+          fetch('/api/orders')
+            .then((r) => r.json())
+            .then((o) => setOrders(o.orders || []));
+        }
+      });
   }, [router]);
 
   const logout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' });
     router.push('/');
     router.refresh();
+  };
+
+  const changePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMsg('');
+    const res = await fetch('/api/auth/change-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ currentPassword: curPass, newPassword: newPass }),
+    });
+    const d = await res.json();
+    if (!res.ok) setMsg(d.error || 'Gagal mengganti kata sandi');
+    else {
+      setCurPass('');
+      setNewPass('');
+      setMsg('Kata sandi berhasil diperbarui!');
+    }
   };
 
   if (!user) return <div className="p-16 text-center text-sm text-neutral-500">Memuat akun...</div>;
@@ -35,32 +63,112 @@ export default function AccountPage() {
           <p className="text-xs text-neutral-400">{user.email}</p>
         </div>
         <div className="flex gap-3">
-          {user.role === 'OWNER' && <Link href="/owner" className="px-5 py-2.5 rounded-full bg-[#F2C811] text-black text-xs font-extrabold">Buka Owner Panel</Link>}
-          <button type="button" onClick={logout} className="px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer">Keluar</button>
+          {user.role === 'OWNER' && (
+            <Link href="/owner" className="px-5 py-2.5 rounded-full bg-[#F2C811] text-black text-xs font-extrabold">
+              Buka Owner Panel
+            </Link>
+          )}
+          <button type="button" onClick={logout} className="px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer">
+            Keluar
+          </button>
         </div>
       </div>
 
-      <div className="rounded-3xl bg-white border p-6">
-        <h2 className="font-extrabold text-lg mb-4">Riwayat Pesanan Saya</h2>
-        {!orders.length ? (
-          <p className="text-sm text-neutral-500">Belum ada pesanan. <Link href="/collections" className="underline font-bold text-black">Mulai belanja →</Link></p>
-        ) : (
-          <div className="space-y-3">
-            {orders.map((o) => (
-              <div key={o.id} className="p-4 rounded-2xl border flex flex-wrap justify-between items-center gap-2 text-xs">
-                <div>
-                  <p className="font-mono font-bold text-sm">{o.order_number}</p>
-                  <p className="text-neutral-500">Resi: {o.tracking_number || 'Menunggu pengiriman'}</p>
-                </div>
-                <div className="text-right">
-                  <p className="font-extrabold text-sm">Rp {Math.round(Number(o.grand_total)).toLocaleString('id-ID')}</p>
-                  <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-[#FEF9DB] text-[#92400E] font-bold uppercase">{o.order_status}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+      <div className="flex flex-wrap gap-2">
+        {[
+          { k: 'orders', label: `Pesanan Saya (${orders.length})`, icon: <Package className="w-4 h-4" /> },
+          { k: 'wishlist', label: `Favorit (${wishItems.length})`, icon: <Heart className="w-4 h-4" /> },
+          { k: 'security', label: 'Ganti Kata Sandi', icon: <KeyRound className="w-4 h-4" /> },
+        ].map((t) => (
+          <button
+            key={t.k}
+            type="button"
+            onClick={() => setTab(t.k as 'orders' | 'wishlist' | 'security')}
+            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-extrabold cursor-pointer ${
+              tab === t.k ? 'bg-[#141414] text-[#F2C811]' : 'bg-white border'
+            }`}
+          >
+            {t.icon}
+            <span>{t.label}</span>
+          </button>
+        ))}
       </div>
+
+      {tab === 'orders' && (
+        <div className="rounded-3xl bg-white border p-6">
+          <h2 className="font-extrabold text-lg mb-4">Riwayat Pesanan Saya</h2>
+          {!orders.length ? (
+            <p className="text-sm text-neutral-500">
+              Belum ada pesanan.{' '}
+              <Link href="/collections" className="underline font-bold text-black">
+                Mulai belanja →
+              </Link>
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {orders.map((o) => (
+                <div key={o.id} className="p-4 rounded-2xl border flex flex-wrap justify-between items-center gap-3 text-xs">
+                  <div>
+                    <p className="font-mono font-bold text-sm">{o.order_number}</p>
+                    <p className="text-neutral-500">Resi: {o.tracking_number || 'Menunggu pengiriman'}</p>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <div className="text-right">
+                      <p className="font-extrabold text-sm">Rp {Math.round(Number(o.grand_total)).toLocaleString('id-ID')}</p>
+                      <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-[#FEF9DB] text-[#92400E] font-bold uppercase">{o.order_status}</span>
+                    </div>
+                    <Link href={`/track?order=${o.order_number}`} className="px-3.5 py-2 rounded-full bg-[#141414] text-[#F2C811] font-bold">
+                      Lacak →
+                    </Link>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {tab === 'wishlist' && (
+        <div className="rounded-3xl bg-white border p-6 space-y-4">
+          <div className="flex justify-between items-center">
+            <h2 className="font-extrabold text-lg">Produk Favorit Tersimpan</h2>
+            <Link href="/wishlist" className="text-xs font-bold underline">Buka Halaman Favorit →</Link>
+          </div>
+          {!wishItems.length ? (
+            <p className="text-xs text-neutral-500">Belum ada produk favorit tersimpan.</p>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {wishItems.map((w) => (
+                <Link key={w.productId} href={`/products/${w.slug}`} className="p-3 rounded-2xl border flex gap-3 items-center hover:bg-neutral-50">
+                  <img src={w.imageUrl} alt={w.name} className="w-14 h-16 object-cover rounded-xl" />
+                  <div>
+                    <p className="font-bold text-xs">{w.name}</p>
+                    <p className="text-xs font-extrabold text-emerald-700 mt-0.5">Rp {Math.round(w.price).toLocaleString('id-ID')}</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {tab === 'security' && (
+        <form onSubmit={changePassword} className="rounded-3xl bg-white border p-6 max-w-md space-y-4">
+          <h2 className="font-extrabold text-lg">Ganti Kata Sandi</h2>
+          {msg && <p className="text-xs font-bold text-emerald-700">{msg}</p>}
+          <div>
+            <label className="block text-xs font-bold mb-1">Kata Sandi Saat Ini</label>
+            <input required type="password" value={curPass} onChange={(e) => setCurPass(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+          </div>
+          <div>
+            <label className="block text-xs font-bold mb-1">Kata Sandi Baru (min. 6 karakter)</label>
+            <input required minLength={6} type="password" value={newPass} onChange={(e) => setNewPass(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+          </div>
+          <button type="submit" className="w-full py-3 rounded-full bg-[#141414] text-[#F2C811] text-xs font-extrabold uppercase cursor-pointer">
+            Simpan Kata Sandi Baru
+          </button>
+        </form>
+      )}
     </main>
   );
 }

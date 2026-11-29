@@ -46,27 +46,45 @@ export default function CorporateB2BPage() {
               <select
                 onChange={(e) => {
                   const [n, p] = e.target.value.split('|');
-                  setProductName(n); setBasePrice(Number(p));
+                  setProductName(n);
+                  setBasePrice(Number(p));
                 }}
                 className="w-full px-3.5 py-2.5 rounded-xl border text-sm bg-white"
               >
                 <option value="Komeru Taslan Parka Custom|385000">Komeru Taslan Parka Custom</option>
+                <option value="Bromo Half-Zip Anorak Custom|425000">Bromo Half-Zip Anorak Custom</option>
                 <option value="Yukon Windbreaker Custom|450000">Yukon Windbreaker Custom</option>
                 <option value="Denali Rucksack 28L Custom|495000">Denali Rucksack 28L Custom</option>
+                <option value="Semeru Weekender Duffel 45L Custom|545000">Semeru Weekender Duffel 45L Custom</option>
+                <option value="Ciremai Heavy Overshirt Custom|285000">Ciremai Heavy Overshirt Custom</option>
               </select>
               <div>
-                <div className="flex justify-between text-xs font-bold mb-1"><span>Jumlah (MOQ 24)</span><span>{qty} pcs</span></div>
+                <div className="flex justify-between text-xs font-bold mb-1">
+                  <span>Jumlah (MOQ 24)</span>
+                  <span>{qty} pcs</span>
+                </div>
                 <input type="range" min={24} max={300} step={2} value={qty} onChange={(e) => setQty(Number(e.target.value))} className="w-full accent-[#141414]" />
               </div>
               <textarea placeholder="Catatan bordir logo / warna..." value={note} onChange={(e) => setNote(e.target.value)} rows={2} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
-              <button type="submit" className="w-full py-3.5 rounded-full bg-[#141414] text-[#F2C811] font-extrabold text-xs uppercase cursor-pointer">Ajukan RFQ</button>
+              <button type="submit" className="w-full py-3.5 rounded-full bg-[#141414] text-[#F2C811] font-extrabold text-xs uppercase cursor-pointer">
+                Ajukan RFQ
+              </button>
             </form>
             <div className="rounded-2xl bg-[#141414] text-white p-6 flex flex-col justify-between">
               <div className="space-y-3 text-sm">
                 <p className="text-xs uppercase text-[#F2C811] font-bold">Estimasi Harga Grosir</p>
-                <div className="flex justify-between"><span className="text-neutral-400">Diskon Tier</span><span className="font-bold text-[#F2C811]">{discPct}%</span></div>
-                <div className="flex justify-between"><span className="text-neutral-400">Harga Satuan</span><span className="font-bold">{fmt(unitPrice)}</span></div>
-                <div className="flex justify-between text-lg font-extrabold pt-3 border-t border-neutral-800"><span>Total Estimasi</span><span className="text-[#F2C811]">{fmt(totalEstimate)}</span></div>
+                <div className="flex justify-between">
+                  <span className="text-neutral-400">Diskon Tier</span>
+                  <span className="font-bold text-[#F2C811]">{discPct}%</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-neutral-400">Harga Satuan</span>
+                  <span className="font-bold">{fmt(unitPrice)}</span>
+                </div>
+                <div className="flex justify-between text-lg font-extrabold pt-3 border-t border-neutral-800">
+                  <span>Total Estimasi</span>
+                  <span className="text-[#F2C811]">{fmt(totalEstimate)}</span>
+                </div>
               </div>
               <p className="text-[11px] text-neutral-400">Tersedia faktur pajak PPN 11% dan termin DP 50% / NET 30.</p>
             </div>
