@@ -1,16 +1,13 @@
 'use client';
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { Trash2, ShoppingBag } from 'lucide-react';
 import { useWishlistStore } from '@/store/wishlistStore';
-import { useCartStore } from '@/store/cartStore';
 
 const fmt = (n: number) => 'Rp ' + Math.round(Number(n)).toLocaleString('id-ID');
 
 export default function WishlistPage() {
   const { items, toggle } = useWishlistStore();
-  const addItem = useCartStore((s) => s.addItem);
-  const [toast, setToast] = useState('');
 
   return (
     <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -41,17 +38,12 @@ export default function WishlistPage() {
                   <p className="font-extrabold text-sm mt-1">{fmt(w.price)}</p>
                 </div>
                 <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      addItem({ productId: w.productId, sku: w.productId.slice(0, 8), name: w.name, slug: w.slug, size: 'L', price: w.price, imageUrl: w.imageUrl, qty: 1 });
-                      setToast(`${w.name} masuk keranjang`);
-                      setTimeout(() => setToast(''), 2200);
-                    }}
-                    className="flex-1 py-2 rounded-xl bg-[#141414] text-[#F2C811] text-xs font-extrabold inline-flex items-center justify-center gap-1 cursor-pointer"
+                  <Link
+                    href={`/products/${w.slug}`}
+                    className="flex-1 py-2 rounded-xl bg-[#141414] text-[#F2C811] text-xs font-extrabold inline-flex items-center justify-center gap-1"
                   >
-                    <ShoppingBag className="w-3.5 h-3.5" /> + Cart
-                  </button>
+                    <ShoppingBag className="w-3.5 h-3.5" /> Pilih Ukuran
+                  </Link>
                   <button
                     type="button"
                     aria-label="Hapus dari favorit"
@@ -67,7 +59,6 @@ export default function WishlistPage() {
         </div>
       )}
 
-      {toast && <div className="fixed bottom-5 right-5 z-50 bg-[#141414] text-[#F2C811] px-4 py-3 rounded-2xl text-xs font-bold shadow-xl">{toast}</div>}
     </main>
   );
 }

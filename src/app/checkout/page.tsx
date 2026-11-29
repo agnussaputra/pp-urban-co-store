@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Trash2, Upload, CheckCircle2, Copy, Check, QrCode, Building, Store, Printer } from 'lucide-react';
 import { useCartStore } from '@/store/cartStore';
+import { compressImageFile } from '@/lib/compressImage';
 
 const fmt = (n: number) => 'Rp ' + Math.round(n).toLocaleString('id-ID');
 
@@ -95,11 +96,7 @@ export default function CheckoutPage() {
   const handleProofFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') setProofImg(reader.result);
-    };
-    reader.readAsDataURL(file);
+    compressImageFile(file, setProofImg, 1000, 0.8);
   };
 
   const submitProof = async () => {

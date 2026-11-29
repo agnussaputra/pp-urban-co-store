@@ -39,20 +39,25 @@ export default function Navbar() {
       </div>
 
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-neutral-200/80 print:hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between lg:grid lg:grid-cols-3 gap-2">
-          {/* Kiri: Menu Hamburger (HP) / Navigasi (Desktop) */}
-          <div className="flex items-center shrink-0">
-            <button type="button" onClick={() => setOpen(!open)} aria-label="Menu" className="lg:hidden p-2 -ml-2 rounded-lg hover:bg-neutral-100 cursor-pointer">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-4">
+          {/* Kiri: Menu Hamburger (HP/Tablet) / Navigasi (Desktop) — bebas tabrakan */}
+          <div className="flex items-center lg:flex-1 min-w-0">
+            <button
+              type="button"
+              onClick={() => setOpen(!open)}
+              aria-label="Menu"
+              className="lg:hidden p-2 -ml-2 rounded-lg hover:bg-neutral-100 cursor-pointer"
+            >
               {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
-            <nav className="hidden lg:flex items-center gap-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500">
+            <nav className="hidden lg:flex items-center gap-4 xl:gap-5 text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-500">
               {NAV_LEFT.map((item) => {
                 const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`py-1 transition border-b-[1.5px] ${
+                    className={`py-1.5 whitespace-nowrap transition border-b-[1.5px] ${
                       active ? 'text-[#181818] border-[#181818]' : 'border-transparent hover:text-[#181818]'
                     }`}
                   >
@@ -63,8 +68,8 @@ export default function Navbar() {
             </nav>
           </div>
 
-          {/* Tengah: Logo Transparan + Wordmark Serif (Bebas Tabrakan di HP) */}
-          <div className="flex justify-center min-w-0">
+          {/* Tengah: Logo Transparan + Wordmark Serif */}
+          <div className="flex justify-center shrink-0">
             <Link href="/" className="inline-flex items-center gap-2 group">
               <img
                 src="/images/logo-icon-transparent.png"
@@ -77,12 +82,12 @@ export default function Navbar() {
             </Link>
           </div>
 
-          {/* Kanan: Di HP hanya tampil Cart (& Owner jika login) karena Favorit & Akun sudah di Bottom Nav */}
-          <div className="flex items-center justify-end gap-1 sm:gap-2 shrink-0">
+          {/* Kanan: Aksi Belanja & Akun */}
+          <div className="flex items-center justify-end lg:flex-1 gap-1 sm:gap-2 shrink-0">
             {user?.role === 'OWNER' && (
               <Link
                 href="/owner"
-                className="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#181818] text-[#F2C811] text-[10px] font-bold uppercase tracking-wider"
+                className="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#181818] text-[#F2C811] text-[10px] font-bold uppercase tracking-wider whitespace-nowrap"
               >
                 <Shield className="w-3 h-3" /> Owner
               </Link>
@@ -95,11 +100,11 @@ export default function Navbar() {
                 </span>
               )}
             </Link>
-            <Link href={user ? '/account' : '/login'} className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-700 hover:text-black px-2.5 py-2 rounded-full hover:bg-neutral-100 transition">
+            <Link href={user ? '/account' : '/login'} className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-700 hover:text-black px-2.5 py-2 rounded-full hover:bg-neutral-100 transition whitespace-nowrap">
               <User className="w-[18px] h-[18px]" />
               <span>{user ? user.fullName.split(' ')[0] : 'Masuk'}</span>
             </Link>
-            <Link href="/checkout" className="inline-flex items-center gap-1.5 sm:gap-2 bg-[#181818] hover:bg-neutral-800 text-white px-3 sm:px-3.5 py-2 rounded-full text-xs font-semibold transition">
+            <Link href="/checkout" className="inline-flex items-center gap-1.5 sm:gap-2 bg-[#181818] hover:bg-neutral-800 text-white px-3 sm:px-3.5 py-2 rounded-full text-xs font-semibold transition whitespace-nowrap">
               <ShoppingBag className="w-3.5 h-3.5 text-[#F2C811]" />
               <span className="hidden sm:inline">Cart</span>
               <span className="text-[#F2C811] font-bold text-[11px]">{totalQty}</span>

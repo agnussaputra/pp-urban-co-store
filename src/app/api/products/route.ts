@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { ensureSchemaAndSeed, getPool, hasDatabase } from '@/lib/db';
 import { getSessionUser } from '@/lib/auth';
@@ -76,6 +77,7 @@ export async function POST(req: Request) {
         body.stock,
       ]
     );
+    revalidatePath('/');
     return NextResponse.json({ ok: true, product: rows[0] }, { status: 201 });
   } catch (err) {
     return NextResponse.json({ error: formatFriendlyError(err, 'Gagal menambah produk. Periksa kembali isian form.') }, { status: 400 });

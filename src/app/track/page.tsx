@@ -1,6 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import { Upload, CheckCircle2 } from 'lucide-react';
+import { compressImageFile } from '@/lib/compressImage';
 
 const fmt = (n: number) => 'Rp ' + Math.round(Number(n || 0)).toLocaleString('id-ID');
 
@@ -66,11 +67,7 @@ export default function TrackPage() {
   const handleProof = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') setProofImg(reader.result);
-    };
-    reader.readAsDataURL(file);
+    compressImageFile(file, setProofImg, 1000, 0.8);
   };
 
   const uploadProof = async () => {

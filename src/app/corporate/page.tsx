@@ -12,6 +12,8 @@ export default function CorporateB2BPage() {
   const [qty, setQty] = useState(50);
   const [note, setNote] = useState('');
   const [done, setDone] = useState('');
+  const [err, setErr] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const discPct = qty >= 150 ? 25 : qty >= 80 ? 20 : qty >= 40 ? 15 : 10;
   const unitPrice = Math.round(basePrice * (1 - discPct / 100));
@@ -19,13 +21,22 @@ export default function CorporateB2BPage() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await fetch('/api/b2b', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ companyName, picName, picEmail, productName, qty, unitPrice, totalEstimate, note }),
-    });
-    const data = await res.json();
-    if (res.ok) setDone(data.rfq.rfq_number);
+    setLoading(true);
+    setErr('');
+    try {
+      const res = await fetch('/api/b2b', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ companyName, picName, picEmail, productName, qty, unitPrice, totalEstimate, note }),
+      });
+      const data = await res.json();
+      if (!res.ok) setErr(data.error || 'Gagal mengirim pengajuan penawaran.');
+      else setDone(data.rfq.rfq_number);
+    } catch {
+      setErr('Terjadi gangguan koneksi. Silakan coba lagi.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -40,6 +51,7 @@ export default function CorporateB2BPage() {
         ) : (
           <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
             <form onSubmit={submit} className="space-y-3">
+              {err && <div className="p-3 rounded-xl bg-red-50 text-red-700 text-xs font-semibold">{err}</div>}
               <input required placeholder="Nama Perusahaan / Instansi" value={companyName} onChange={(e) => setCompanyName(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
               <input required placeholder="Nama PIC" value={picName} onChange={(e) => setPicName(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
               <input required type="email" placeholder="Email Perusahaan" value={picEmail} onChange={(e) => setPicEmail(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
@@ -66,8 +78,8 @@ export default function CorporateB2BPage() {
                 <input type="range" min={24} max={300} step={2} value={qty} onChange={(e) => setQty(Number(e.target.value))} className="w-full accent-[#141414]" />
               </div>
               <textarea placeholder="Catatan bordir logo / warna..." value={note} onChange={(e) => setNote(e.target.value)} rows={2} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
-              <button type="submit" className="w-full py-3.5 rounded-full bg-[#141414] text-[#F2C811] font-extrabold text-xs uppercase cursor-pointer">
-                Ajukan RFQ
+              <button disabled={loading} type="submit" className="w-full py-3.5 rounded-full bg-[#141414] text-[#F2C811] font-extrabold text-xs uppercase cursor-pointer disabled:opacity-50">
+                {loading ? "Mengirim..." : "Ajukan RFQ"}
               </button>
             </form>
             <div className="rounded-2xl bg-[#141414] text-white p-6 flex flex-col justify-between">
