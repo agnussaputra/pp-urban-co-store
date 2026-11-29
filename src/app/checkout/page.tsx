@@ -1,7 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Trash2, Upload, CheckCircle2 } from 'lucide-react';
+import { Trash2, Upload, CheckCircle2, Copy, Check, QrCode, Building, Store, Printer } from 'lucide-react';
 import { useCartStore } from '@/store/cartStore';
 
 const fmt = (n: number) => 'Rp ' + Math.round(n).toLocaleString('id-ID');
@@ -21,14 +21,21 @@ export default function CheckoutPage() {
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
   const [courier, setCourier] = useState('JNE Regular (2-3 Hari)');
+  const [paymentMethod, setPaymentMethod] = useState<'qris' | 'bank_transfer' | 'cod_outlet'>('qris');
   const [voucher, setVoucher] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [settings, setSettings] = useState<StoreSettings>({});
-  const [createdOrder, setCreatedOrder] = useState<{ order_number: string; grand_total: number; midtrans_redirect_url?: string } | null>(null);
+  const [createdOrder, setCreatedOrder] = useState<{
+    order_number: string;
+    grand_total: number;
+    payment_method?: string;
+    midtrans_redirect_url?: string;
+  } | null>(null);
   const [proofImg, setProofImg] = useState('');
   const [proofSent, setProofSent] = useState(false);
   const [uploadingProof, setUploadingProof] = useState(false);
+  const [copied, setCopied] = useState('');
 
   useEffect(() => {
     fetch('/api/settings')
@@ -44,6 +51,12 @@ export default function CheckoutPage() {
   const tax = Math.round(taxable * 0.11);
   const shipping = courier.includes('Click & Collect') || subtotal >= 400000 || subtotal === 0 ? 0 : 18000;
   const grandTotal = taxable + tax + shipping;
+
+  const copyText = (label: string, text: string) => {
+    navigator.clipboard.writeText(text).catch(() => {});
+    setCopied(label);
+    setTimeout(() => setCopied(''), 2000);
+  };
 
   const submitOrder = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,19 +74,19 @@ export default function CheckoutPage() {
           shippingAddress: address,
           courier,
           voucherCode: code || undefined,
-          paymentMethod: 'midtrans_snap',
+          paymentMethod,
           items: items.map((i) => ({ productId: i.productId, sku: i.sku, name: i.name, size: i.size, price: i.price, qty: i.qty })),
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Checkout gagal');
+      if (!res.ok) throw new Error(data.error || 'Checkout gagal. Periksa kembali data pengirimanmu.');
       setCreatedOrder(data.order);
       clear();
       if (data.order?.midtrans_redirect_url) {
         window.open(data.order.midtrans_redirect_url, '_blank');
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Terjadi kesalahan');
+      setError(err instanceof Error ? err.message : 'Terjadi kesalahan saat memproses pesanan.');
     } finally {
       setLoading(false);
     }
@@ -102,53 +115,85 @@ export default function CheckoutPage() {
   };
 
   if (createdOrder) {
+    const qrisSrc = settings.qris_image_url || '/images/qris-pp-urban-co.svg';
     const waText = encodeURIComponent(
-      `Halo Admin P&P Urban Co., saya sudah melakukan pembayaran untuk pesanan ${createdOrder.order_number} sebesar ${fmt(Number(createdOrder.grand_total))}.`
+      `Halo Admin P&P Urban Co., saya sudah memesan dengan nomor ${createdOrder.order_number} (Total ${fmt(Number(createdOrder.grand_total))}). Mohon diproses ya!`
     );
+    const isCod = createdOrder.payment_method === 'cod_outlet';
+
     return (
       <main className="max-w-xl mx-auto px-4 py-12">
-        <div className="rounded-3xl bg-white border p-8 text-center space-y-4">
-          <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">PESANAN TERSIMPAN DI DATABASE</span>
-          <h1 className="text-2xl font-extrabold">Terima Kasih! Pesanan Berhasil Dibuat</h1>
-          <p className="font-mono text-lg font-black bg-[#FEF9DB] py-2 rounded-xl">{createdOrder.order_number}</p>
-          <p className="text-sm text-neutral-600">
-            Total Tagihan: <strong>{fmt(Number(createdOrder.grand_total))}</strong>
-          </p>
+        <div className="rounded-3xl bg-white border p-6 sm:p-8 text-center space-y-5 shadow-xs">
+          <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">PESANAN BERHASIL DIBUAT</span>
+          <h1 className="text-2xl font-extrabold">Selesaikan Pembayaran</h1>
+
+          <div className="p-4 rounded-2xl bg-[#FEF9DB] space-y-1">
+            <p className="text-[11px] font-bold uppercase text-neutral-600">Nomor Pesanan</p>
+            <p className="font-mono text-lg font-black">{createdOrder.order_number}</p>
+            <div className="flex items-center justify-center gap-2 pt-1">
+              <p className="text-sm font-extrabold">Total: {fmt(Number(createdOrder.grand_total))}</p>
+              <button
+                type="button"
+                onClick={() => copyText('total', String(Math.round(Number(createdOrder.grand_total))))}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border text-[11px] font-bold cursor-pointer"
+              >
+                {copied === 'total' ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                {copied === 'total' ? 'Disalin' : 'Salin Nominal'}
+              </button>
+            </div>
+          </div>
 
           {createdOrder.midtrans_redirect_url ? (
             <a href={createdOrder.midtrans_redirect_url} target="_blank" rel="noreferrer" className="inline-block w-full py-3.5 rounded-full bg-[#141414] text-[#F2C811] font-extrabold text-xs uppercase">
-              Lanjutkan Pembayaran Midtrans (QRIS / VA / E-Wallet) →
+              Bayar Otomatis via Midtrans (QRIS / VA / E-Wallet) →
             </a>
+          ) : isCod ? (
+            <div className="p-5 rounded-2xl bg-neutral-50 border text-xs text-left space-y-2">
+              <p className="font-extrabold text-sm">Bayar di Tempat / Click &amp; Collect</p>
+              <p className="text-neutral-600">Tunjukkan nomor pesanan <strong>{createdOrder.order_number}</strong> saat mengambil barang di Outlet P&amp;P Urban Co. atau kepada kurir internal kami.</p>
+            </div>
           ) : (
-            <div className="p-5 rounded-2xl bg-neutral-50 border text-xs text-left space-y-3">
-              <p className="font-extrabold text-sm">Instruksi Pembayaran QRIS / Transfer Bank</p>
-              {settings.qris_image_url && (
-                <div className="text-center py-2">
-                  <img src={settings.qris_image_url} alt="QRIS P&P Urban Co." className="w-48 h-48 mx-auto object-contain rounded-xl border bg-white p-2" />
-                  <p className="text-[11px] text-neutral-500 mt-1">Scan QRIS resmi di atas menggunakan GoPay / OVO / DANA / Mobile Banking</p>
+            <div className="p-5 rounded-2xl bg-neutral-50 border text-xs text-left space-y-4">
+              {createdOrder.payment_method !== 'bank_transfer' && (
+                <div className="text-center space-y-2">
+                  <p className="font-extrabold text-sm">Scan QRIS Resmi P&amp;P Urban Co.</p>
+                  <img src={qrisSrc} alt="QRIS P&P Urban Co." className="w-60 mx-auto object-contain rounded-2xl border bg-white p-2 shadow-xs" />
+                  <p className="text-[11px] text-neutral-500">Bisa scan pakai GoPay, OVO, DANA, ShopeePay, BCA Mobile, Livin&apos;, BRImo, dan m-Banking lainnya.</p>
                 </div>
               )}
-              <div className="p-3 rounded-xl bg-white border space-y-0.5">
+
+              <div className="p-3.5 rounded-xl bg-white border space-y-1">
+                <p className="font-bold text-neutral-500 uppercase text-[10px]">Atau Transfer Bank Manual</p>
                 <p>Bank: <strong>{settings.bank_name || 'BCA'}</strong></p>
-                <p>No. Rekening: <strong className="font-mono">{settings.bank_account || '1234-5678-90'}</strong></p>
-                <p>Atas Nama: <strong>{settings.bank_holder || 'P&P Urban Co.'}</strong></p>
+                <div className="flex items-center justify-between gap-2">
+                  <p>No. Rekening: <strong className="font-mono text-sm">{settings.bank_account || '1234-5678-90'}</strong></p>
+                  <button
+                    type="button"
+                    onClick={() => copyText('rek', (settings.bank_account || '1234567890').replace(/\D/g, ''))}
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-neutral-100 text-[11px] font-bold cursor-pointer"
+                  >
+                    {copied === 'rek' ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                    {copied === 'rek' ? 'Disalin' : 'Salin'}
+                  </button>
+                </div>
+                <p>Atas Nama: <strong>{settings.bank_holder || 'P&P Urban Co. (Agnus Saputra)'}</strong></p>
               </div>
 
               {proofSent ? (
-                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold flex items-center gap-2">
+                <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
-                  <span>Bukti transfer berhasil dikirim! Owner akan segera memverifikasi pesananmu.</span>
+                  <span>Bukti transfer terkirim! Pesananmu sedang diverifikasi oleh Owner.</span>
                 </div>
               ) : (
                 <div className="space-y-2 pt-2 border-t">
-                  <label className="block font-bold">Upload Bukti Transfer (JPG/PNG):</label>
+                  <label className="block font-bold">Sudah bayar? Upload Bukti Transfer di sini:</label>
                   <input type="file" accept="image/*" onChange={handleProofFile} className="text-xs w-full" />
                   {proofImg && (
                     <button
                       type="button"
                       disabled={uploadingProof}
                       onClick={submitProof}
-                      className="w-full py-2.5 rounded-full bg-[#141414] text-[#F2C811] font-extrabold text-xs uppercase flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="w-full py-3 rounded-full bg-[#141414] text-[#F2C811] font-extrabold text-xs uppercase flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <Upload className="w-3.5 h-3.5" />
                       {uploadingProof ? 'Mengirim Bukti...' : 'Kirim Bukti Pembayaran'}
@@ -156,19 +201,28 @@ export default function CheckoutPage() {
                   )}
                 </div>
               )}
-
-              {settings.whatsapp_admin && (
-                <a
-                  href={`https://wa.me/${settings.whatsapp_admin.replace(/\D/g, '')}?text=${waText}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="block w-full py-2.5 rounded-full bg-emerald-600 text-white text-center font-bold text-xs"
-                >
-                  Konfirmasi via WhatsApp Admin
-                </a>
-              )}
             </div>
           )}
+
+          <div className="flex flex-wrap gap-2 justify-center pt-1">
+            {settings.whatsapp_admin && (
+              <a
+                href={`https://wa.me/${settings.whatsapp_admin.replace(/\D/g, '')}?text=${waText}`}
+                target="_blank"
+                rel="noreferrer"
+                className="px-5 py-2.5 rounded-full bg-emerald-600 text-white font-bold text-xs"
+              >
+                Konfirmasi via WhatsApp
+              </a>
+            )}
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full border bg-white font-bold text-xs cursor-pointer"
+            >
+              <Printer className="w-3.5 h-3.5" /> Cetak Struk
+            </button>
+          </div>
 
           <Link href={`/track?order=${createdOrder.order_number}`} className="inline-block text-xs font-bold underline">
             Lacak Status Pesanan Ini →
@@ -190,26 +244,26 @@ export default function CheckoutPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <form onSubmit={submitOrder} className="lg:col-span-7 rounded-3xl bg-white border p-6 sm:p-8 space-y-4">
+          <form onSubmit={submitOrder} className="lg:col-span-7 rounded-3xl bg-white border p-6 sm:p-8 space-y-5">
             <h2 className="font-extrabold text-lg">Data Pengiriman</h2>
-            {error && <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">{error}</div>}
+            {error && <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold leading-relaxed">{error}</div>}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-bold mb-1">Nama Penerima</label>
-                <input required value={name} onChange={(e) => setName(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+                <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Nama lengkap penerima" className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
               </div>
               <div>
                 <label className="block text-xs font-bold mb-1">Email</label>
-                <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+                <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="email@contoh.com" className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
               </div>
             </div>
             <div>
               <label className="block text-xs font-bold mb-1">Nomor WhatsApp</label>
-              <input required value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="0812..." className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+              <input required value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="0812xxxxxxxx" className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
             </div>
             <div>
               <label className="block text-xs font-bold mb-1">Alamat Lengkap</label>
-              <textarea required rows={3} value={address} onChange={(e) => setAddress(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+              <textarea required rows={3} value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Jl. Contoh No. 12, Kec., Kota, Kode Pos" className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
             </div>
             <div>
               <label className="block text-xs font-bold mb-1">Kurir Pengiriman</label>
@@ -220,6 +274,33 @@ export default function CheckoutPage() {
                 <option>Click &amp; Collect — Ambil di Outlet Tangsel/Bandung (Gratis)</option>
               </select>
             </div>
+
+            <div className="space-y-2">
+              <label className="block text-xs font-bold">Metode Pembayaran</label>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                {[
+                  { id: 'qris', title: 'QRIS Instan', desc: 'GoPay, OVO, DANA, m-Banking', icon: <QrCode className="w-4 h-4" /> },
+                  { id: 'bank_transfer', title: 'Transfer Bank', desc: `${settings.bank_name || 'BCA'} / Antar Bank`, icon: <Building className="w-4 h-4" /> },
+                  { id: 'cod_outlet', title: 'COD / Outlet', desc: 'Bayar saat ambil/terima', icon: <Store className="w-4 h-4" /> },
+                ].map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setPaymentMethod(m.id as 'qris' | 'bank_transfer' | 'cod_outlet')}
+                    className={`p-3 rounded-2xl border text-left transition cursor-pointer ${
+                      paymentMethod === m.id ? 'border-[#141414] bg-[#FEF9DB]' : 'bg-white hover:bg-neutral-50'
+                    }`}
+                  >
+                    <div className="flex items-center gap-1.5 font-extrabold text-xs">
+                      {m.icon}
+                      <span>{m.title}</span>
+                    </div>
+                    <p className="text-[11px] text-neutral-500 mt-1">{m.desc}</p>
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <button disabled={loading} type="submit" className="w-full py-4 rounded-full bg-[#141414] hover:bg-neutral-800 text-[#F2C811] font-extrabold text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50">
               {loading ? 'Memproses Pesanan...' : `Buat Pesanan & Bayar (${fmt(grandTotal)})`}
             </button>
