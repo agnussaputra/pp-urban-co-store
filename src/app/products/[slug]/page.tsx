@@ -2,8 +2,9 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import { Star } from 'lucide-react';
+import { Star, Heart, Ruler, X } from 'lucide-react';
 import { useCartStore } from '@/store/cartStore';
+import { useWishlistStore } from '@/store/wishlistStore';
 
 interface Product {
   id: string;
@@ -35,23 +36,28 @@ export default function ProductDetailPage() {
   const params = useParams();
   const slug = String(params.slug || '');
   const [product, setProduct] = useState<Product | null>(null);
+  const [related, setRelated] = useState<Product[]>([]);
   const [size, setSize] = useState('L');
   const [added, setAdded] = useState(false);
+  const [showSizeGuide, setShowSizeGuide] = useState(false);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [revName, setRevName] = useState('');
   const [revRating, setRevRating] = useState(5);
   const [revComment, setRevComment] = useState('');
   const [revDone, setRevDone] = useState(false);
   const addItem = useCartStore((s) => s.addItem);
+  const { items: wishItems, toggle: toggleWish } = useWishlistStore();
 
   useEffect(() => {
     fetch('/api/products')
       .then((r) => r.json())
       .then((d) => {
-        const found = (d.products || []).find((p: Product) => p.slug === slug);
+        const all: Product[] = d.products || [];
+        const found = all.find((p) => p.slug === slug);
         if (found) {
           setProduct(found);
           setSize(found.sizes_json?.[0] || 'L');
+          setRelated(all.filter((p) => p.id !== found.id).slice(0, 4));
           fetch(`/api/reviews?productId=${found.id}`)
             .then((r) => r.json())
             .then((rv) => setReviews(rv.reviews || []))
@@ -80,9 +86,10 @@ export default function ProductDetailPage() {
   if (!product) return <div className="max-w-5xl mx-auto px-4 py-20 text-center text-sm text-neutral-500">Memuat detail produk...</div>;
 
   const avgRating = reviews.length ? (reviews.reduce((a, b) => a + b.rating, 0) / reviews.length).toFixed(1) : '5.0';
+  const isWished = wishItems.some((w) => w.productId === product.id);
 
   return (
-    <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
+    <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
       <Link href="/collections" className="text-xs font-bold text-neutral-500 hover:text-black">
         ← Kembali ke Katalog
       </Link>
@@ -91,10 +98,20 @@ export default function ProductDetailPage() {
         <img src={product.image_url} alt={product.name} className="w-full aspect-[3/4] object-cover rounded-2xl bg-neutral-100" />
         <div className="flex flex-col justify-between">
           <div>
-            <span className="px-3 py-1 rounded-full bg-[#FEF9DB] text-[#92400E] text-xs font-bold">
-              {product.category} · {product.badge}
-            </span>
-            <h1 className="text-3xl font-extrabold mt-3">{product.name}</h1>
+            <div className="flex items-center justify-between gap-2">
+              <span className="px-3 py-1 rounded-full bg-[#FEF9DB] text-[#92400E] text-xs font-bold">
+                {product.category} · {product.badge}
+              </span>
+              <button
+                type="button"
+                onClick={() => toggleWish({ productId: product.id, slug: product.slug, name: product.name, price: Number(product.price), imageUrl: product.image_url, category: product.category })}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-bold cursor-pointer hover:bg-neutral-50"
+              >
+                <Heart className={`w-3.5 h-3.5 ${isWished ? 'fill-red-500 text-red-500' : ''}`} />
+                {isWished ? 'Tersimpan' : 'Favorit'}
+              </button>
+            </div>
+            <h1 className="text-3xl font-black mt-3">{product.name}</h1>
             <div className="flex items-center gap-2 mt-2 text-xs">
               <span className="inline-flex items-center gap-1 font-bold text-amber-600">
                 <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" /> {avgRating}
@@ -105,7 +122,9 @@ export default function ProductDetailPage() {
             </div>
             <div className="flex items-baseline gap-3 mt-4">
               <span className="text-2xl font-black">{fmt(product.price)}</span>
-              {product.compare_at_price && <span className="text-sm text-neutral-400 line-through">{fmt(product.compare_at_price)}</span>}
+              {product.compare_at_price && Number(product.compare_at_price) > Number(product.price) && (
+                <span className="text-sm text-neutral-400 line-through">{fmt(product.compare_at_price)}</span>
+              )}
             </div>
             <p className="text-sm text-neutral-600 mt-4 leading-relaxed">{product.description}</p>
             <div className="mt-5 flex flex-wrap gap-2">
@@ -116,8 +135,13 @@ export default function ProductDetailPage() {
               ))}
             </div>
             <div className="mt-6">
-              <p className="text-xs font-bold uppercase mb-2">Pilih Ukuran:</p>
-              <div className="flex gap-2">
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-xs font-bold uppercase">Pilih Ukuran:</p>
+                <button type="button" onClick={() => setShowSizeGuide(true)} className="inline-flex items-center gap-1 text-xs font-bold underline cursor-pointer text-neutral-600 hover:text-black">
+                  <Ruler className="w-3.5 h-3.5" /> Panduan Ukuran
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-2">
                 {(product.sizes_json || ['M', 'L', 'XL']).map((sz) => (
                   <button
                     key={sz}
@@ -203,6 +227,56 @@ export default function ProductDetailPage() {
           </button>
         </form>
       </section>
+
+      {/* Related Products */}
+      {related.length > 0 && (
+        <section className="space-y-5">
+          <h2 className="text-2xl font-black">Produk Lainnya yang Mungkin Kamu Suka</h2>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
+            {related.map((r) => (
+              <Link key={r.id} href={`/products/${r.slug}`} className="group rounded-3xl bg-white border overflow-hidden hover:shadow-lg transition">
+                <div className="aspect-[3/4] bg-neutral-100 overflow-hidden">
+                  <img src={r.image_url} alt={r.name} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                </div>
+                <div className="p-4">
+                  <p className="text-[10px] font-bold uppercase text-neutral-400">{r.category}</p>
+                  <p className="font-bold text-sm mt-0.5 truncate">{r.name}</p>
+                  <p className="font-extrabold text-sm mt-1">{fmt(r.price)}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Size Guide Modal */}
+      {showSizeGuide && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" onClick={() => setShowSizeGuide(false)}>
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
+            <div className="flex justify-between items-center">
+              <h3 className="font-extrabold text-lg">Panduan Ukuran (cm)</h3>
+              <button type="button" onClick={() => setShowSizeGuide(false)} className="p-1 cursor-pointer"><X className="w-5 h-5" /></button>
+            </div>
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="border-b bg-neutral-50 text-neutral-500 uppercase">
+                  <th className="py-2 px-3">Size</th>
+                  <th className="py-2 px-3">Lebar Dada</th>
+                  <th className="py-2 px-3">Panjang</th>
+                  <th className="py-2 px-3">Rekomendasi BB</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                <tr><td className="py-2 px-3 font-bold">S</td><td className="py-2 px-3">54 cm</td><td className="py-2 px-3">68 cm</td><td className="py-2 px-3">48–58 kg</td></tr>
+                <tr><td className="py-2 px-3 font-bold">M</td><td className="py-2 px-3">56 cm</td><td className="py-2 px-3">70 cm</td><td className="py-2 px-3">58–68 kg</td></tr>
+                <tr><td className="py-2 px-3 font-bold">L</td><td className="py-2 px-3">59 cm</td><td className="py-2 px-3">73 cm</td><td className="py-2 px-3">68–78 kg</td></tr>
+                <tr><td className="py-2 px-3 font-bold">XL</td><td className="py-2 px-3">62 cm</td><td className="py-2 px-3">75 cm</td><td className="py-2 px-3">78–92 kg</td></tr>
+              </tbody>
+            </table>
+            <p className="text-[11px] text-neutral-500">Toleransi jahitan ±1–2 cm. Garansi tukar size 7 hari jika kebesaran/kekecilan.</p>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

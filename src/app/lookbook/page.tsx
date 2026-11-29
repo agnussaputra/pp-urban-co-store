@@ -10,25 +10,39 @@ const LOOKS = [
     tag: 'OUTERWEAR · WATERPROOF 10.000MM',
   },
   {
-    title: 'LOOK 02 — RIDGE RUNNER',
+    title: 'LOOK 02 — BROMO TRAIL ANORAK',
+    subtitle: 'Bromo Half-Zip Anorak Navy dengan aksen mustard dan saku kanguru besar untuk jalur berangin.',
+    image: '/images/prod-anorak.jpg',
+    slug: 'bromo-half-zip-anorak-navy',
+    tag: 'NEW S/S26 · PULLOVER ANORAK',
+  },
+  {
+    title: 'LOOK 03 — RIDGE RUNNER',
     subtitle: 'Yukon Heavy Rain Windbreaker two-tone ringan yang mudah dilipat untuk komuter & trail.',
     image: '/images/prod-windbreaker.jpg',
     slug: 'yukon-heavy-rain-windbreaker',
     tag: 'WINDBREAKER · SEAM-SEALED',
   },
   {
-    title: 'LOOK 03 — MODULAR PACK',
+    title: 'LOOK 04 — MODULAR PACK',
     subtitle: 'Denali Roll-Top Rucksack 28L Cordura 1000D dengan kompartemen laptop 16 inci.',
     image: '/images/prod-rucksack.jpg',
     slug: 'denali-roll-top-rucksack-28l',
     tag: 'BAGS · LIFETIME WARRANTY',
   },
   {
-    title: 'LOOK 04 — UTILITY LAYER',
-    subtitle: 'Altura Technical Utility Vest dengan 6 saku cepat untuk gear harian maupun fotografi outdoor.',
-    image: '/images/prod-vest.jpg',
-    slug: 'altura-technical-utility-vest',
-    tag: 'UTILITY · RIPSTOP NYLON',
+    title: 'LOOK 05 — WEEKENDER ESCAPE',
+    subtitle: 'Semeru Weekender Duffel 45L siap menemani perjalanan luar kota maupun short trip akhir pekan.',
+    image: '/images/prod-duffel.jpg',
+    slug: 'semeru-weekender-duffel-45l',
+    tag: 'TRAVEL · 45L CABIN SIZE',
+  },
+  {
+    title: 'LOOK 06 — EARTH LAYER',
+    subtitle: 'Ciremai Heavy Overshirt Flannel dipadukan Merapi Cargo Pants untuk siluet urban outdoor kasual.',
+    image: '/images/prod-flannel.jpg',
+    slug: 'ciremai-heavy-overshirt-flannel',
+    tag: 'APPAREL · HEAVY FLANNEL',
   },
 ];
 
@@ -44,10 +58,10 @@ export default function LookbookPage() {
         </div>
       </section>
 
-      <section className="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
         {LOOKS.map((l) => (
           <div key={l.slug} className="group rounded-3xl bg-white border overflow-hidden flex flex-col">
-            <div className="relative aspect-[4/5] bg-neutral-100 overflow-hidden">
+            <div className="relative aspect-[3/4] bg-neutral-100 overflow-hidden">
               <img src={l.image} alt={l.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
               <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-black/75 text-[#F2C811] text-[10px] font-extrabold uppercase tracking-wider">
                 {l.tag}
@@ -55,7 +69,7 @@ export default function LookbookPage() {
             </div>
             <div className="p-6 flex-1 flex flex-col justify-between gap-4">
               <div>
-                <h2 className="font-black text-lg tracking-tight">{l.title}</h2>
+                <h2 className="font-black text-base tracking-tight">{l.title}</h2>
                 <p className="text-xs text-neutral-600 mt-1.5 leading-relaxed">{l.subtitle}</p>
               </div>
               <Link href={`/products/${l.slug}`} className="inline-block w-fit px-5 py-2.5 rounded-full bg-[#141414] text-[#F2C811] text-xs font-extrabold uppercase">
