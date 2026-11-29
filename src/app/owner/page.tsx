@@ -88,6 +88,7 @@ export default function OwnerPanelPage() {
   const [heroSlide1, setHeroSlide1] = useState('');
   const [heroSlide2, setHeroSlide2] = useState('');
   const [heroSlide3, setHeroSlide3] = useState('');
+  const [promoBarText, setPromoBarText] = useState('');
 
   // Change password
   const [curPass, setCurPass] = useState('');
@@ -121,6 +122,7 @@ export default function OwnerPanelPage() {
       setHeroSlide1(sr.settings.hero_slide_1 || '');
       setHeroSlide2(sr.settings.hero_slide_2 || '');
       setHeroSlide3(sr.settings.hero_slide_3 || '');
+      setPromoBarText(sr.settings.promo_bar_text || '');
     }
   };
 
@@ -290,6 +292,7 @@ export default function OwnerPanelPage() {
         hero_slide_1: heroSlide1,
         hero_slide_2: heroSlide2,
         hero_slide_3: heroSlide3,
+        promo_bar_text: promoBarText,
       }),
     });
     if (res.ok) notify('Pengaturan QRIS & Rekening Toko tersimpan!');
@@ -700,6 +703,10 @@ export default function OwnerPanelPage() {
               <div>
                 <label className="block text-xs font-bold mb-1">Atas Nama</label>
                 <input value={bankHolder} onChange={(e) => setBankHolder(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">Teks Bar Promo Paling Atas (opsional)</label>
+                <input value={promoBarText} onChange={(e) => setPromoBarText(e.target.value)} placeholder="Contoh: PROMO GAJIAN · DISKON 20% KODE GAJIAN20" className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
               </div>
               <div>
                 <label className="block text-xs font-bold mb-1">WhatsApp Admin (format 628xxx)</label>

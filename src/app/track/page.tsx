@@ -1,5 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { Upload, CheckCircle2 } from 'lucide-react';
 import { compressImageFile } from '@/lib/compressImage';
 
@@ -121,7 +122,12 @@ export default function TrackPage() {
               <p>Kurir: <strong>{result.courier}</strong></p>
               <p>Status Bayar: <strong className="uppercase">{result.payment_status}</strong></p>
               <p>Nomor Resi: <strong className="font-mono">{result.tracking_number || 'Belum diterbitkan'}</strong></p>
-              <p className="text-sm font-extrabold pt-2 border-t">Total Tagihan: {fmt(result.grand_total)}</p>
+              <div className="flex flex-wrap justify-between items-center gap-2 pt-2 border-t">
+                <p className="text-sm font-extrabold">Total Tagihan: {fmt(result.grand_total)}</p>
+                <Link href={`/invoice/${result.order_number}`} className="px-4 py-1.5 rounded-full bg-[#181818] text-[#F2C811] text-[11px] font-bold">
+                  Lihat Invoice Resmi →
+                </Link>
+              </div>
             </div>
 
             {result.payment_status === 'unpaid' && (

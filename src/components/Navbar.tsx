@@ -21,8 +21,10 @@ export default function Navbar() {
   const wishCount = useWishlistStore((s) => s.items.length);
   const [user, setUser] = useState<{ fullName: string; role: string } | null>(null);
   const [open, setOpen] = useState(false);
+  const [promoBar, setPromoBar] = useState('');
 
   useEffect(() => {
+    fetch('/api/settings').then((r) => r.json()).then((d) => { if (d.settings?.promo_bar_text) setPromoBar(d.settings.promo_bar_text); }).catch(() => {});
     fetch('/api/auth/me', { cache: 'no-store' })
       .then((r) => r.json())
       .then((d) => setUser(d.user || null))
@@ -34,8 +36,14 @@ export default function Navbar() {
   return (
     <>
       <div className="bg-[#181818] text-neutral-300 text-[10px] font-medium tracking-[0.16em] uppercase py-2 px-3 text-center print:hidden">
-        <span className="text-[#F2C811] font-semibold">S/S26 Urban Trail</span> · Gratis Ongkir Min. 400rb · Kode:{' '}
-        <span className="text-white underline underline-offset-4 decoration-[#F2C811]">LINKED15</span>
+        {promoBar ? (
+          <span className="text-[#F2C811] font-semibold">{promoBar}</span>
+        ) : (
+          <>
+            <span className="text-[#F2C811] font-semibold">S/S26 Urban Trail</span> · Gratis Ongkir Min. 400rb · Kode:{' '}
+            <span className="text-white underline underline-offset-4 decoration-[#F2C811]">LINKED15</span>
+          </>
+        )}
       </div>
 
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-neutral-200/80 print:hidden">
@@ -125,6 +133,9 @@ export default function Navbar() {
                 {item.label}
               </Link>
             ))}
+            <Link href="/outfit-builder" onClick={() => setOpen(false)} className="py-2.5 px-3 rounded-xl text-[#B45309] font-bold">
+              Smart Outfit Builder
+            </Link>
             <Link href="/about" onClick={() => setOpen(false)} className="py-2.5 px-3 rounded-xl text-neutral-600">
               Tentang &amp; Size Chart
             </Link>

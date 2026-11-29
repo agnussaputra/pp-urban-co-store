@@ -34,6 +34,7 @@ export default function Footer() {
             <li><Link href="/collections?cat=Apparel" className="hover:text-white transition">Apparel</Link></li>
             <li><Link href="/collections?cat=Accessories" className="hover:text-white transition">Accessories</Link></li>
             <li><Link href="/lookbook" className="hover:text-white transition">Lookbook S/S26</Link></li>
+            <li><Link href="/outfit-builder" className="hover:text-[#F2C811] transition font-semibold">Smart Outfit Builder</Link></li>
           </ul>
         </div>
 

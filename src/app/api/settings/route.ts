@@ -41,6 +41,7 @@ export async function PATCH(req: Request) {
     'hero_slide_1',
     'hero_slide_2',
     'hero_slide_3',
+    'promo_bar_text',
   ];
   const pool = getPool();
   for (const k of allowed) {

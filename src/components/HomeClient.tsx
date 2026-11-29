@@ -341,6 +341,21 @@ export default function HomeClient({ initialProducts, initialHero }: { initialPr
           </div>
         </div>
 
+
+        {/* Smart Size & Outfit Builder Spotlight */}
+        <div className="mt-12 rounded-3xl bg-gradient-to-r from-[#181818] via-[#222222] to-[#181818] text-white p-8 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-xl">
+            <span className="inline-block px-3 py-1 rounded-full bg-[#F2C811] text-black text-[10px] font-extrabold uppercase tracking-widest">FITUR PINTAR P&amp;P</span>
+            <h3 className="font-serif text-2xl sm:text-3xl font-semibold">Asisten Pilih Ukuran &amp; Paket Outfit</h3>
+            <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
+              Masukkan tinggi &amp; berat badanmu—sistem otomatis menentukan ukuran paling pas (S–XL) dan menyusun 1 set outfit siap pakai sesuai aktivitasmu.
+            </p>
+          </div>
+          <Link href="/outfit-builder" className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#F2C811] hover:bg-[#e0b80d] text-black text-xs font-extrabold uppercase tracking-wider shrink-0 transition">
+            Coba Outfit Builder <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+
         {/* FAQ Accordion */}
         <div className="mt-14 rounded-3xl bg-white border border-neutral-200/80 p-7 sm:p-10 space-y-4">
           <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-[#181818]">Pertanyaan yang Sering Diajukan</h3>
