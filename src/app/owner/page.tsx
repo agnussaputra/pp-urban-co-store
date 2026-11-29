@@ -15,6 +15,8 @@ import {
   X,
   KeyRound,
   Download,
+  Printer,
+  Copy,
 } from 'lucide-react';
 
 type Tab = 'overview' | 'products' | 'orders' | 'warranty' | 'b2b' | 'settings';
@@ -37,6 +39,10 @@ interface OrderItem {
   order_number: string;
   customer_name: string;
   customer_email?: string;
+  customer_phone?: string;
+  shipping_address?: string;
+  courier?: string;
+  items_json?: Array<{ name: string; size: string; qty: number; price: number }>;
   grand_total: number;
   payment_status: string;
   order_status: string;
@@ -65,6 +71,8 @@ export default function OwnerPanelPage() {
 
   const [editProd, setEditProd] = useState<ProductItem | null>(null);
   const [proofModal, setProofModal] = useState<{ orderNo: string; url: string } | null>(null);
+  const [selectedOrder, setSelectedOrder] = useState<OrderItem | null>(null);
+  const [customResi, setCustomResi] = useState('');
 
   // Store settings
   const [bankName, setBankName] = useState('BCA');
@@ -204,14 +212,14 @@ export default function OwnerPanelPage() {
     loadAll();
   };
 
-  const updateOrder = async (id: string, orderStatus: string, paymentStatus?: string) => {
+  const updateOrder = async (id: string, orderStatus: string, paymentStatus?: string, customTracking?: string) => {
     await fetch(`/api/orders/${id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         orderStatus,
         paymentStatus,
-        trackingNumber: orderStatus === 'shipped' ? `JNE-${Date.now().toString().slice(-8)}` : undefined,
+        trackingNumber: customTracking || (orderStatus === 'shipped' ? `JNE-${Date.now().toString().slice(-8)}` : undefined),
       }),
     });
     notify(`Status pesanan diubah ke ${orderStatus}`);
@@ -452,6 +460,16 @@ export default function OwnerPanelPage() {
                         )}
                       </td>
                       <td className="py-3 text-right space-x-1 whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedOrder(o);
+                            setCustomResi(o.tracking_number || `JNE-${Date.now().toString().slice(-8)}`);
+                          }}
+                          className="px-2.5 py-1 rounded border bg-white hover:bg-neutral-50 font-bold cursor-pointer"
+                        >
+                          Detail &amp; Label
+                        </button>
                         <button type="button" onClick={() => updateOrder(o.id, 'paid', 'paid')} className="px-2.5 py-1 rounded bg-emerald-600 text-white font-bold cursor-pointer">
                           Lunas
                         </button>
@@ -718,6 +736,92 @@ export default function OwnerPanelPage() {
               <button type="button" onClick={() => setProofModal(null)} className="p-1 cursor-pointer"><X className="w-5 h-5" /></button>
             </div>
             <img src={proofModal.url} alt="Bukti Transfer" className="w-full max-h-[65vh] object-contain rounded-2xl border bg-neutral-50" />
+          </div>
+        </div>
+      )}
+
+
+      {/* Detail Pesanan, Alamat & Cetak Label Pengiriman */}
+      {selectedOrder && (
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onClick={() => setSelectedOrder(null)}>
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <div className="flex justify-between items-center border-b pb-3">
+              <div>
+                <p className="text-[10px] uppercase tracking-wider text-neutral-500 font-bold">Label &amp; Detail Pengiriman</p>
+                <h3 className="font-mono font-black text-base">{selectedOrder.order_number}</h3>
+              </div>
+              <button type="button" onClick={() => setSelectedOrder(null)} className="p-1 cursor-pointer print:hidden"><X className="w-5 h-5" /></button>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-neutral-50 border space-y-1.5 text-xs">
+              <div className="flex justify-between items-start gap-2">
+                <div>
+                  <p className="text-[10px] uppercase font-bold text-neutral-500">Penerima</p>
+                  <p className="font-extrabold text-sm">{selectedOrder.customer_name}</p>
+                  <p className="text-neutral-600">WA: {selectedOrder.customer_phone || '-'} · {selectedOrder.customer_email || '-'}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const txt = `${selectedOrder.customer_name}\nHP/WA: ${selectedOrder.customer_phone || '-'}\nAlamat: ${selectedOrder.shipping_address || '-'}\nKurir: ${selectedOrder.courier || '-'}`;
+                    navigator.clipboard.writeText(txt).catch(() => {});
+                    notify('Alamat pengiriman berhasil disalin!');
+                  }}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white border font-bold text-[11px] cursor-pointer shrink-0 print:hidden"
+                >
+                  <Copy className="w-3 h-3" /> Salin Alamat
+                </button>
+              </div>
+              <p className="pt-2 border-t text-neutral-800 leading-relaxed">
+                <strong>Alamat Lengkap:</strong> {selectedOrder.shipping_address || '-'}
+              </p>
+              <p><strong>Kurir:</strong> {selectedOrder.courier || 'JNE Regular'}</p>
+            </div>
+
+            <div className="space-y-2 text-xs">
+              <p className="font-extrabold uppercase text-[11px] text-neutral-500">Barang yang Harus Dikemas:</p>
+              <div className="divide-y rounded-2xl border bg-white">
+                {(selectedOrder.items_json || []).map((it, idx) => (
+                  <div key={idx} className="p-3 flex justify-between items-center">
+                    <div>
+                      <p className="font-bold">{it.name}</p>
+                      <p className="text-neutral-500">Ukuran: <strong>{it.size}</strong> · Qty: <strong>{it.qty}</strong></p>
+                    </div>
+                    <p className="font-bold">{fmt(it.price * it.qty)}</p>
+                  </div>
+                ))}
+              </div>
+              <p className="text-right font-extrabold text-sm">Total Tagihan: {fmt(selectedOrder.grand_total)}</p>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-[#FEF9DB] border border-[#F2C811] space-y-2 text-xs print:hidden">
+              <label className="block font-extrabold">Input Nomor Resi (dari JNE / SiCepat / J&amp;T atau Demo):</label>
+              <input
+                value={customResi}
+                onChange={(e) => setCustomResi(e.target.value)}
+                placeholder="Contoh: JP1234567890"
+                className="w-full px-3 py-2 rounded-xl border bg-white font-mono text-sm uppercase"
+              />
+              <div className="flex flex-wrap gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await updateOrder(selectedOrder.id, 'shipped', undefined, customResi.trim());
+                    setSelectedOrder(null);
+                  }}
+                  className="flex-1 py-2.5 rounded-full bg-[#141414] text-[#F2C811] font-extrabold text-xs uppercase cursor-pointer"
+                >
+                  Simpan Resi &amp; Tandai Dikirim
+                </button>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white border font-bold text-xs cursor-pointer"
+                >
+                  <Printer className="w-3.5 h-3.5" /> Cetak Label
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}
