@@ -29,8 +29,7 @@ export default function RegisterPage() {
       setError(data.error || 'Pendaftaran gagal');
       return;
     }
-    router.push('/account');
-    router.refresh();
+    window.location.href = '/account';
   };
 
   return (

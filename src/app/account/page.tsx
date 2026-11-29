@@ -31,8 +31,7 @@ export default function AccountPage() {
 
   const logout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' });
-    router.push('/');
-    router.refresh();
+    window.location.href = '/';
   };
 
   const changePassword = async (e: React.FormEvent) => {

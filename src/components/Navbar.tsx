@@ -23,11 +23,11 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    fetch('/api/auth/me')
+    fetch('/api/auth/me', { cache: 'no-store' })
       .then((r) => r.json())
       .then((d) => setUser(d.user || null))
       .catch(() => {});
-  }, []);
+  }, [pathname]);
 
   const totalQty = items.reduce((a, b) => a + b.qty, 0);
 

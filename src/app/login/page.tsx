@@ -27,8 +27,7 @@ export default function LoginPage() {
       setError(data.error || 'Login gagal');
       return;
     }
-    router.push(data.user.role === 'OWNER' ? '/owner' : '/account');
-    router.refresh();
+    window.location.href = data.user.role === 'OWNER' ? '/owner' : '/account';
   };
 
   return (
