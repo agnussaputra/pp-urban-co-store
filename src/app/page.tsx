@@ -89,6 +89,7 @@ const FAQS = [
 export default function HomePage() {
   const [products, setProducts] = useState<Product[]>(INITIAL_CATALOG);
   const [slideIdx, setSlideIdx] = useState(0);
+  const [customHero, setCustomHero] = useState<string[]>(['', '', '']);
   const addItem = useCartStore((s) => s.addItem);
   const { items: wishItems, toggle: toggleWish } = useWishlistStore();
   const [toast, setToast] = useState('');
@@ -96,6 +97,9 @@ export default function HomePage() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   useEffect(() => {
+    fetch('/api/settings').then((r) => r.json()).then((d) => {
+      if (d.settings) setCustomHero([d.settings.hero_slide_1 || '', d.settings.hero_slide_2 || '', d.settings.hero_slide_3 || '']);
+    }).catch(() => {});
     fetch('/api/products')
       .then((r) => r.json())
       .then((d) => { if (Array.isArray(d.products) && d.products.length) setProducts(d.products); })
@@ -114,7 +118,8 @@ export default function HomePage() {
     setTimeout(() => setToast(''), 2500);
   };
 
-  const slide = HERO_SLIDES[slideIdx];
+  const baseSlide = HERO_SLIDES[slideIdx];
+  const slide = { ...baseSlide, image: customHero[slideIdx] || baseSlide.image };
 
   return (
     <main>

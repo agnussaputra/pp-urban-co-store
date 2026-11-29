@@ -72,6 +72,9 @@ export default function OwnerPanelPage() {
   const [bankHolder, setBankHolder] = useState('');
   const [waAdmin, setWaAdmin] = useState('');
   const [qrisImg, setQrisImg] = useState('');
+  const [heroSlide1, setHeroSlide1] = useState('');
+  const [heroSlide2, setHeroSlide2] = useState('');
+  const [heroSlide3, setHeroSlide3] = useState('');
 
   // Change password
   const [curPass, setCurPass] = useState('');
@@ -100,6 +103,9 @@ export default function OwnerPanelPage() {
       setBankHolder(sr.settings.bank_holder || '');
       setWaAdmin(sr.settings.whatsapp_admin || '');
       setQrisImg(sr.settings.qris_image_url || '');
+      setHeroSlide1(sr.settings.hero_slide_1 || '');
+      setHeroSlide2(sr.settings.hero_slide_2 || '');
+      setHeroSlide3(sr.settings.hero_slide_3 || '');
     }
   };
 
@@ -249,6 +255,9 @@ export default function OwnerPanelPage() {
         bank_holder: bankHolder,
         whatsapp_admin: waAdmin,
         qris_image_url: qrisImg,
+        hero_slide_1: heroSlide1,
+        hero_slide_2: heroSlide2,
+        hero_slide_3: heroSlide3,
       }),
     });
     if (res.ok) notify('Pengaturan QRIS & Rekening Toko tersimpan!');
@@ -592,6 +601,37 @@ export default function OwnerPanelPage() {
                 Simpan Pengaturan Pembayaran
               </button>
             </form>
+
+
+            <div className="md:col-span-2 rounded-3xl bg-white border p-6 space-y-4">
+              <div className="flex flex-wrap justify-between items-center gap-2">
+                <div>
+                  <h2 className="font-extrabold text-lg">Foto Banner Utama (Hero Beranda)</h2>
+                  <p className="text-xs text-neutral-500">Ganti foto slide Beranda dengan foto asli produk/modelmu sendiri (format JPG/PNG lanskap) lalu klik Simpan Pengaturan.</p>
+                </div>
+                <button type="button" onClick={handleSaveSettings} className="px-5 py-2.5 rounded-full bg-[#141414] text-[#F2C811] text-xs font-extrabold uppercase cursor-pointer">
+                  Simpan Banner
+                </button>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {[
+                  { label: 'Banner Slide 1', val: heroSlide1, set: setHeroSlide1, fallback: '/images/hero-trail.jpg' },
+                  { label: 'Banner Slide 2', val: heroSlide2, set: setHeroSlide2, fallback: '/images/hero-camp.jpg' },
+                  { label: 'Banner Slide 3', val: heroSlide3, set: setHeroSlide3, fallback: '/images/hero-editorial.jpg' },
+                ].map((b) => (
+                  <div key={b.label} className="p-3 rounded-2xl border bg-neutral-50 space-y-2">
+                    <p className="text-xs font-bold">{b.label}</p>
+                    <img src={b.val || b.fallback} alt={b.label} className="w-full h-28 object-cover rounded-xl border" />
+                    <input type="file" accept="image/*" onChange={(e) => readImageFile(e.target.files?.[0], b.set)} className="text-[11px] w-full" />
+                    {b.val && (
+                      <button type="button" onClick={() => b.set('')} className="text-[11px] text-red-600 font-bold underline cursor-pointer">
+                        Reset ke Default
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
 
             <form onSubmit={handleChangePassword} className="rounded-3xl bg-white border p-6 space-y-4 h-fit">
               <h2 className="font-extrabold text-lg flex items-center gap-2">

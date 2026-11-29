@@ -11,6 +11,9 @@ export async function GET() {
         bank_holder: 'P&P Urban Co. (Agnus Saputra)',
         whatsapp_admin: '6281234567890',
         qris_image_url: '',
+        hero_slide_1: '',
+        hero_slide_2: '',
+        hero_slide_3: '',
       },
     });
   }
@@ -28,7 +31,16 @@ export async function PATCH(req: Request) {
   if (!hasDatabase()) return NextResponse.json({ error: 'Database belum terhubung' }, { status: 503 });
   await ensureSchemaAndSeed();
   const body = await req.json();
-  const allowed = ['bank_name', 'bank_account', 'bank_holder', 'whatsapp_admin', 'qris_image_url'];
+  const allowed = [
+    'bank_name',
+    'bank_account',
+    'bank_holder',
+    'whatsapp_admin',
+    'qris_image_url',
+    'hero_slide_1',
+    'hero_slide_2',
+    'hero_slide_3',
+  ];
   const pool = getPool();
   for (const k of allowed) {
     if (typeof body[k] === 'string') {
