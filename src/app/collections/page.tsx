@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Search, Heart, SlidersHorizontal } from 'lucide-react';
 import { useCartStore } from '@/store/cartStore';
 import { useWishlistStore } from '@/store/wishlistStore';
+import { INITIAL_CATALOG } from '@/lib/catalog';
 
 interface Product {
   id: string;
@@ -21,7 +22,7 @@ interface Product {
 const fmt = (n: number) => 'Rp ' + Math.round(Number(n)).toLocaleString('id-ID');
 
 export default function CollectionsPage() {
-  const [products, setProducts] = useState<Product[]>([]);
+  const [products, setProducts] = useState<Product[]>(INITIAL_CATALOG);
   const [cat, setCat] = useState('ALL');
   const [sort, setSort] = useState<'newest' | 'price_asc' | 'price_desc'>('newest');
   const [q, setQ] = useState('');
@@ -37,7 +38,7 @@ export default function CollectionsPage() {
     }
     fetch('/api/products')
       .then((r) => r.json())
-      .then((d) => setProducts(d.products || []))
+      .then((d) => { if (Array.isArray(d.products) && d.products.length) setProducts(d.products); })
       .catch(() => {});
   }, []);
 

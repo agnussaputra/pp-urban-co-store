@@ -1,5 +1,6 @@
 import { Pool } from 'pg';
 import bcrypt from 'bcryptjs';
+import { INITIAL_CATALOG } from '@/lib/catalog';
 
 declare global {
   // eslint-disable-next-line no-var
@@ -23,59 +24,11 @@ export function getPool(): Pool {
   return global.__ppPool;
 }
 
-export const FLAGSHIP_PRODUCTS = [
-  ['PP-PKA-OLV', 'Komeru Taslan Parka Olive', 'komeru-taslan-parka-olive', 'Outerwear', 'BEST SELLER', 385000, 450000,
-   'Jaket parka teknis berbahan Taslan Crinkle 2.5-layer dengan resleting waterproof, 4 saku utilitas depan, dan hood adjustable untuk hujan kota maupun jalur trekking.',
-   JSON.stringify(['Waterproof 10.000mm', 'Windproof', 'Lifetime Warranty', 'YKK AquaGuard']),
-   JSON.stringify(['S', 'M', 'L', 'XL']), '/images/prod-parka.jpg', 35],
-  ['PP-WND-BLK', 'Yukon Heavy Rain Windbreaker', 'yukon-heavy-rain-windbreaker', 'Outerwear', 'NEW S/S26', 450000, 520000,
-   'Windbreaker two-tone matte black & warm sand berkonstruksi seam-sealed ringan, breathable, dan mudah dilipat untuk komuter motor maupun pendakian ringan.',
-   JSON.stringify(['Seam-Sealed', 'Breathable Mesh', 'Lifetime Warranty', 'Packable']),
-   JSON.stringify(['S', 'M', 'L', 'XL']), '/images/prod-windbreaker.jpg', 28],
-  ['PP-ANR-NVY', 'Bromo Half-Zip Anorak Navy', 'bromo-half-zip-anorak-navy', 'Outerwear', 'NEW S/S26', 425000, 495000,
-   'Jaket pullover anorak half-zip berwarna matte navy dengan aksen resleting mustard dan saku kanguru besar beritsleting tahan air untuk aktivitas urban hingga camp.',
-   JSON.stringify(['Water-Repellent Nylon', 'Kangaroo Pocket', 'Lifetime Warranty', 'Windproof']),
-   JSON.stringify(['S', 'M', 'L', 'XL']), '/images/prod-anorak.jpg', 24],
-  ['PP-VST-SND', 'Altura Technical Utility Vest', 'altura-technical-utility-vest', 'Outerwear', 'URBAN TRAIL', 350000, 410000,
-   'Rompi utilitas multifungsi berbahan ripstop nylon & breathable mesh dengan 6 saku beritsleting dan D-ring gantungan aksesoris outdoor.',
-   JSON.stringify(['Ripstop Nylon', '6 Utility Pockets', 'Lifetime Warranty', 'Lightweight']),
-   JSON.stringify(['M', 'L', 'XL']), '/images/prod-vest.jpg', 30],
-  ['PP-BAG-BLK', 'Denali Roll-Top Rucksack 28L', 'denali-roll-top-rucksack-28l', 'Bags', 'LIMITED', 495000, 560000,
-   'Tas ransel modular 28 liter berbahan Cordura 1000D anti-abrasi, dilengkapi kompartemen laptop 16 inci, strap webbing olive, dan buckle magnetik cepat.',
-   JSON.stringify(['Cordura 1000D', 'Laptop 16"', 'Lifetime Warranty', 'Water-Repellent']),
-   JSON.stringify(['28L']), '/images/prod-rucksack.jpg', 20],
-  ['PP-SLG-BLK', 'Kerinci Waterproof Sling Bag 5L', 'kerinci-waterproof-sling-bag-5l', 'Bags', 'BEST SELLER', 245000, 295000,
-   'Tas selempang kompak 5 liter berbahan Cordura tahan air dengan resleting AquaGuard, strap webbing olive adjustable, dan buckle lepas-cepat untuk harian.',
-   JSON.stringify(['Cordura Nylon', 'YKK AquaGuard', 'Lifetime Warranty', '5L Compact']),
-   JSON.stringify(['5L']), '/images/prod-sling.jpg', 42],
-  ['PP-DFL-SND', 'Semeru Weekender Duffel 45L', 'semeru-weekender-duffel-45l', 'Bags', 'TRAVEL SERIES', 545000, 620000,
-   'Tas travel duffel 45 liter tangguh warna khaki sand & black dengan kompartemen sepatu terpisah, tali bahu empuk, dan strap kompresi samping.',
-   JSON.stringify(['45L Cabin Size', 'Cordura 1000D', 'Lifetime Warranty', 'Detachable Strap']),
-   JSON.stringify(['45L']), '/images/prod-duffel.jpg', 16],
-  ['PP-CRG-CHR', 'Merapi Technical Cargo Pants', 'merapi-technical-cargo-pants', 'Apparel', 'BEST SELLER', 320000, 380000,
-   'Celana cargo teknis berbahan ripstop stretch quick-dry dengan lutut artikulasi, sabuk webbing terintegrasi, dan 6 saku fungsional.',
-   JSON.stringify(['Ripstop Stretch', 'Quick-Dry', 'Integrated Belt', 'Articulated Knee']),
-   JSON.stringify(['S', 'M', 'L', 'XL']), '/images/prod-cargo.jpg', 34],
-  ['PP-FLN-OLV', 'Ciremai Heavy Overshirt Flannel', 'ciremai-heavy-overshirt-flannel', 'Apparel', 'NEW S/S26', 285000, 340000,
-   'Kemeja overshirt flanel tebal bernuansa earth-tone olive charcoal dengan kancing snap matte black dan 2 saku dada flap untuk layering kasual.',
-   JSON.stringify(['Heavy Brushed Cotton', 'Matte Snap Button', 'Relaxed Fit', 'Layering Ready']),
-   JSON.stringify(['S', 'M', 'L', 'XL']), '/images/prod-flannel.jpg', 26],
-  ['PP-TEE-CRM', 'Rinjani Heavyweight Boxy Tee', 'rinjani-heavyweight-boxy-tee', 'Apparel', 'DAILY ESSENTIAL', 165000, 195000,
-   'Kaos boxy heavyweight 260gsm katun combed warna warm cream dengan saku dada nilon olive fungsional yang adem dan kokoh dipakai seharian.',
-   JSON.stringify(['260gsm Heavy Cotton', 'Nylon Utility Pocket', 'Boxy Fit', 'Pre-Shrunk']),
-   JSON.stringify(['S', 'M', 'L', 'XL']), '/images/prod-tee.jpg', 50],
-  ['PP-CAP-OLV', 'Papandayan 5-Panel Camp Cap', 'papandayan-5-panel-camp-cap', 'Accessories', 'URBAN TRAIL', 135000, 165000,
-   'Topi 5-panel camp cap berbahan nilon water-repellent ringan warna olive dengan strap pengatur belakang matte black, cocok untuk terik maupun gerimis.',
-   JSON.stringify(['Water-Repellent Nylon', 'Breathable', 'Adjustable Strap', 'One Size']),
-   JSON.stringify(['ALL SIZE']), '/images/prod-cap.jpg', 45],
-  ['PP-TMB-BLK', 'Prau Insulated Trail Tumbler 750ml', 'prau-insulated-trail-tumbler-750ml', 'Accessories', 'GEAR', 195000, 235000,
-   'Botol minum stainless steel 304 double-wall vacuum insulated 750ml (tahan dingin 24 jam / panas 12 jam) dengan carabiner loop di tutupnya.',
-   JSON.stringify(['SUS 304 Stainless', 'Cold 24h / Hot 12h', 'BPA Free', 'Carabiner Lid']),
-   JSON.stringify(['750ml']), '/images/prod-tumbler.jpg', 38],
-];
-
-export async function ensureSchemaAndSeed() {
+export async function ensureSchemaAndSeed(force = false) {
   if (!hasDatabase()) return { mode: 'fallback', message: 'DATABASE_URL belum dipasang di Environment Variables.' };
+  if (global.__ppInitialized && !force) {
+    return { mode: 'postgresql', message: 'Database sudah siap (cached).' };
+  }
   const pool = getPool();
 
   await pool.query(`
@@ -182,14 +135,17 @@ export async function ensureSchemaAndSeed() {
     );
   `);
 
-  // Seed default Owner account (Agnus Saputra)
-  const ownerPass = await bcrypt.hash('OwnerPP2026!', 10);
-  await pool.query(
-    `INSERT INTO users (full_name, email, phone, password_hash, role)
-     VALUES ($1, $2, $3, $4, 'OWNER')
-     ON CONFLICT (email) DO NOTHING`,
-    ['Agnus Saputra', 'bastukagnus@gmail.com', '081234567890', ownerPass]
-  );
+  // Only hash & seed Owner if not already present (avoids slow bcrypt on every cold start)
+  const { rows: ownerCheck } = await pool.query('SELECT id FROM users WHERE email = $1', ['bastukagnus@gmail.com']);
+  if (ownerCheck.length === 0) {
+    const ownerPass = await bcrypt.hash('OwnerPP2026!', 10);
+    await pool.query(
+      `INSERT INTO users (full_name, email, phone, password_hash, role)
+       VALUES ($1, $2, $3, $4, 'OWNER')
+       ON CONFLICT (email) DO NOTHING`,
+      ['Agnus Saputra', 'bastukagnus@gmail.com', '081234567890', ownerPass]
+    );
+  }
 
   // Seed default store payment settings
   const defaultSettings: Array<[string, string]> = [
@@ -206,16 +162,28 @@ export async function ensureSchemaAndSeed() {
     );
   }
 
-  // Upsert all 12 flagship products (preserves any existing products & orders)
-  for (const p of FLAGSHIP_PRODUCTS) {
+  // Upsert all 12 flagship products
+  for (const p of INITIAL_CATALOG) {
     await pool.query(
       `INSERT INTO products (sku, name, slug, category, badge, price, compare_at_price, description, specs_json, sizes_json, image_url, stock)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10::jsonb,$11,$12) ON CONFLICT (slug) DO NOTHING`,
-      p
+      [
+        p.sku,
+        p.name,
+        p.slug,
+        p.category,
+        p.badge,
+        p.price,
+        p.compare_at_price || null,
+        p.description,
+        JSON.stringify(p.specs_json),
+        JSON.stringify(p.sizes_json),
+        p.image_url,
+        p.stock,
+      ]
     );
   }
 
-  // Seed initial product reviews if empty
   const { rows: revCnt } = await pool.query('SELECT COUNT(*)::int AS cnt FROM product_reviews');
   if (revCnt[0].cnt === 0) {
     const { rows: prods } = await pool.query('SELECT id FROM products LIMIT 6');
@@ -234,5 +202,5 @@ export async function ensureSchemaAndSeed() {
   }
 
   global.__ppInitialized = true;
-  return { mode: 'postgresql', message: 'Database PostgreSQL siap dengan 12 produk flagship (v4)!' };
+  return { mode: 'postgresql', message: 'Database PostgreSQL siap dengan 12 produk flagship (fast-cached)!' };
 }

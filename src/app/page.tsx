@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useCartStore } from '@/store/cartStore';
 import { useWishlistStore } from '@/store/wishlistStore';
+import { INITIAL_CATALOG } from '@/lib/catalog';
 
 interface Product {
   id: string;
@@ -86,7 +87,7 @@ const FAQS = [
 ];
 
 export default function HomePage() {
-  const [products, setProducts] = useState<Product[]>([]);
+  const [products, setProducts] = useState<Product[]>(INITIAL_CATALOG);
   const [slideIdx, setSlideIdx] = useState(0);
   const addItem = useCartStore((s) => s.addItem);
   const { items: wishItems, toggle: toggleWish } = useWishlistStore();
@@ -97,7 +98,7 @@ export default function HomePage() {
   useEffect(() => {
     fetch('/api/products')
       .then((r) => r.json())
-      .then((d) => setProducts(d.products || []))
+      .then((d) => { if (Array.isArray(d.products) && d.products.length) setProducts(d.products); })
       .catch(() => {});
   }, []);
 

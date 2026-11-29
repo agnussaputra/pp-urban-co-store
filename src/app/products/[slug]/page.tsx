@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Star, Heart, Ruler, X } from 'lucide-react';
 import { useCartStore } from '@/store/cartStore';
 import { useWishlistStore } from '@/store/wishlistStore';
+import { INITIAL_CATALOG } from '@/lib/catalog';
 
 interface Product {
   id: string;
@@ -35,8 +36,9 @@ const fmt = (n: number) => 'Rp ' + Math.round(Number(n)).toLocaleString('id-ID')
 export default function ProductDetailPage() {
   const params = useParams();
   const slug = String(params.slug || '');
-  const [product, setProduct] = useState<Product | null>(null);
-  const [related, setRelated] = useState<Product[]>([]);
+  const initialMatch = INITIAL_CATALOG.find((p) => p.slug === slug) || null;
+  const [product, setProduct] = useState<Product | null>(initialMatch);
+  const [related, setRelated] = useState<Product[]>(INITIAL_CATALOG.filter((p) => p.slug !== slug).slice(0, 4));
   const [size, setSize] = useState('L');
   const [added, setAdded] = useState(false);
   const [showSizeGuide, setShowSizeGuide] = useState(false);
