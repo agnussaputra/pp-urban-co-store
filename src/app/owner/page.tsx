@@ -122,11 +122,28 @@ export default function OwnerPanelPage() {
       });
   }, []);
 
-  const readImageFile = (file: File | undefined, cb: (dataUrl: string) => void) => {
+  const readImageFile = (file: File | undefined, cb: (dataUrl: string) => void, maxW = 1400) => {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      if (typeof reader.result === 'string') cb(reader.result);
+      if (typeof reader.result !== 'string') return;
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxW / img.width);
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, w, h);
+          cb(canvas.toDataURL('image/jpeg', 0.8));
+        } else {
+          cb(reader.result as string);
+        }
+      };
+      img.src = reader.result;
     };
     reader.readAsDataURL(file);
   };
