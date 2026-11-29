@@ -40,7 +40,7 @@ export default function Navbar() {
       </div>
 
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-neutral-200 print:hidden">
-        {/* Baris 1: Logo Besar di Tengah ala Humblezing + Aksi Kiri/Kanan */}
+        {/* Baris 1: Logo + Wordmark Besar & Jelas di Tengah */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 grid grid-cols-3 items-center">
           {/* Kiri: Tombol Beranda & Menu Mobile */}
           <div className="flex items-center gap-2">
@@ -66,14 +66,22 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* Tengah: Logo Brand Besar & Tegas */}
+          {/* Tengah: Logo + Nama Brand Besar & Tegas */}
           <div className="flex justify-center">
-            <Link href="/" className="flex flex-col items-center group">
+            <Link href="/" className="inline-flex items-center gap-2.5 group">
               <img
                 src="/images/logo-pp-urban-co.jpg"
                 alt="P&P Urban Co."
-                className="h-12 sm:h-14 w-auto object-contain rounded group-hover:opacity-90 transition"
+                className="h-11 sm:h-13 w-auto object-contain rounded"
               />
+              <div className="hidden sm:block text-left leading-none">
+                <p className="text-lg sm:text-xl font-black tracking-tight text-[#141414] group-hover:opacity-80 transition">
+                  P&amp;P Urban Co.
+                </p>
+                <p className="text-[9px] font-extrabold uppercase tracking-[0.22em] text-[#B45309] mt-0.5">
+                  LINKED IN STYLE
+                </p>
+              </div>
             </Link>
           </div>
 
@@ -99,7 +107,7 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* Baris 2: Navigasi Utama Rata Tengah dengan Active Indicator */}
+        {/* Baris 2: Navigasi Utama Rata Tengah */}
         <nav className="hidden md:flex items-center justify-center gap-7 border-t border-neutral-100 bg-white py-3 px-4 text-[11px] font-extrabold uppercase tracking-widest text-neutral-600">
           {NAV_ITEMS.map((item) => {
             const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);

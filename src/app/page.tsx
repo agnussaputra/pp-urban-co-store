@@ -1,7 +1,19 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, CloudRain, ShieldCheck, Truck, Briefcase, Heart, Copy, Check, ChevronDown } from 'lucide-react';
+import {
+  ArrowRight,
+  CloudRain,
+  ShieldCheck,
+  Truck,
+  Briefcase,
+  Heart,
+  Copy,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
 import { useCartStore } from '@/store/cartStore';
 import { useWishlistStore } from '@/store/wishlistStore';
 
@@ -19,6 +31,33 @@ interface Product {
   stock: number;
 }
 const fmt = (n: number) => 'Rp ' + Math.round(Number(n)).toLocaleString('id-ID');
+
+const HERO_SLIDES = [
+  {
+    image: '/images/hero-trail.jpg',
+    leftTitle: 'OUT & ABOUT',
+    leftSub: 'S/S26 URBAN TRAIL',
+    rightTitle: 'Out there, linked in style.',
+    rightSub: 'Outerwear & Trail Series',
+    href: '/collections',
+  },
+  {
+    image: '/images/hero-camp.jpg',
+    leftTitle: 'RIDGE SERIES',
+    leftSub: 'MISTY SUMMIT DROP',
+    rightTitle: 'Built for every elevation.',
+    rightSub: 'Anorak & Weekender 45L',
+    href: '/collections?cat=Outerwear',
+  },
+  {
+    image: '/images/hero-editorial.jpg',
+    leftTitle: 'CITY TO TRAIL',
+    leftSub: 'WATERPROOF 10.000MM',
+    rightTitle: 'Lifetime Warranty Gear.',
+    rightSub: 'Parka, Windbreaker & Bags',
+    href: '/lookbook',
+  },
+];
 
 const CATEGORIES = [
   { name: 'Outerwear', desc: 'Parka, Windbreaker & Anorak 10K', image: '/images/prod-anorak.jpg' },
@@ -48,6 +87,7 @@ const FAQS = [
 
 export default function HomePage() {
   const [products, setProducts] = useState<Product[]>([]);
+  const [slideIdx, setSlideIdx] = useState(0);
   const addItem = useCartStore((s) => s.addItem);
   const { items: wishItems, toggle: toggleWish } = useWishlistStore();
   const [toast, setToast] = useState('');
@@ -61,39 +101,99 @@ export default function HomePage() {
       .catch(() => {});
   }, []);
 
+  useEffect(() => {
+    const t = setInterval(() => {
+      setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 6500);
+    return () => clearInterval(t);
+  }, []);
+
   const notify = (m: string) => {
     setToast(m);
     setTimeout(() => setToast(''), 2500);
   };
 
+  const slide = HERO_SLIDES[slideIdx];
+
   return (
     <main>
-      {/* Hero Editorial */}
-      <section className="relative h-[540px] sm:h-[620px] overflow-hidden bg-[#141414]">
-        <img src="/images/hero-editorial.jpg" alt="P&P Urban Co. S/S26" className="w-full h-full object-cover opacity-90" />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/45 to-transparent" />
-        <div className="absolute inset-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col justify-end pb-16">
-          <div className="max-w-xl">
-            <span className="inline-block px-3 py-1 rounded-full bg-[#F2C811] text-black text-[11px] font-extrabold uppercase tracking-widest mb-4">
-              NEW DROP · S/S 2026 · 12 FLAGSHIP ITEMS
-            </span>
-            <h1 className="text-4xl sm:text-6xl font-black text-white leading-[1.05]">
-              BUILT FOR THE TRAIL.
-              <br />
-              <span className="text-[#F2C811]">LINKED IN STYLE.</span>
-            </h1>
-            <p className="mt-4 text-neutral-200 text-sm sm:text-base">
-              Outerwear waterproof 10.000mm, tas modular Cordura 1000D, dan apparel teknis dengan garansi reparasi seumur hidup.
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link href="/collections" className="inline-flex items-center gap-2 bg-[#F2C811] hover:bg-[#e0b80d] text-black font-extrabold text-xs uppercase tracking-wider px-6 py-3.5 rounded-full">
-                Jelajahi Katalog <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link href="/lookbook" className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 backdrop-blur border border-white/25 text-white font-bold text-xs uppercase tracking-wider px-6 py-3.5 rounded-full">
-                Lihat Lookbook S/S26
-              </Link>
+      {/* Full-Screen Editorial Hero Carousel ala Humblezing */}
+      <section className="relative h-[78vh] min-h-[540px] max-h-[760px] overflow-hidden bg-[#141414]">
+        <img
+          key={slide.image}
+          src={slide.image}
+          alt={slide.leftTitle}
+          className="w-full h-full object-cover object-center transition duration-700"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/35 to-black/25" />
+
+        {/* Panah Kiri & Kanan Bulat Putih seperti Humblezing */}
+        <button
+          type="button"
+          aria-label="Slide sebelumnya"
+          onClick={() => setSlideIdx((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
+          className="absolute left-4 sm:left-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-black flex items-center justify-center shadow-lg cursor-pointer transition"
+        >
+          <ChevronLeft className="w-5 h-5" />
+        </button>
+        <button
+          type="button"
+          aria-label="Slide berikutnya"
+          onClick={() => setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length)}
+          className="absolute right-4 sm:right-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-black flex items-center justify-center shadow-lg cursor-pointer transition"
+        >
+          <ChevronRight className="w-5 h-5" />
+        </button>
+
+        {/* Konten 3 Kolom Tengah-Panggung ala Humblezing */}
+        <div className="absolute inset-0 z-10 max-w-7xl mx-auto px-14 sm:px-20 flex flex-col justify-center">
+          <div className="grid grid-cols-1 md:grid-cols-3 items-center gap-6 text-white text-center md:text-left">
+            {/* Kiri: Judul Kampanye */}
+            <div className="space-y-1">
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.25em] text-[#F2C811]">{slide.leftSub}</p>
+              <h2 className="text-3xl sm:text-4xl font-black italic tracking-tight drop-shadow">{slide.leftTitle}</h2>
+            </div>
+
+            {/* Tengah: Brand Identity Besar & Jelas */}
+            <div className="flex flex-col items-center text-center">
+              <div className="bg-white/95 px-4 py-2 rounded-2xl shadow-xl mb-3">
+                <img src="/images/logo-pp-urban-co.jpg" alt="P&P Urban Co." className="h-12 sm:h-14 w-auto object-contain" />
+              </div>
+              <h1 className="text-3xl sm:text-5xl font-black tracking-tight drop-shadow-lg">P&amp;P Urban Co.</h1>
+              <p className="text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.3em] text-[#F2C811] mt-1">
+                LINKED IN STYLE
+              </p>
+            </div>
+
+            {/* Kanan: Tagline & CTA */}
+            <div className="md:text-right space-y-2">
+              <p className="text-lg sm:text-xl font-extrabold drop-shadow">{slide.rightTitle}</p>
+              <p className="text-xs text-neutral-200">{slide.rightSub}</p>
+              <div className="pt-2 flex md:justify-end justify-center gap-2">
+                <Link
+                  href={slide.href}
+                  className="inline-flex items-center gap-2 bg-[#F2C811] hover:bg-[#e0b80d] text-black font-extrabold text-xs uppercase tracking-wider px-5 py-3 rounded-full shadow-lg"
+                >
+                  Belanja Sekarang <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
             </div>
           </div>
+        </div>
+
+        {/* Indikator Slide di Bawah */}
+        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+          {HERO_SLIDES.map((s, idx) => (
+            <button
+              key={s.leftTitle}
+              type="button"
+              aria-label={`Slide ${idx + 1}`}
+              onClick={() => setSlideIdx(idx)}
+              className={`h-2 rounded-full transition-all cursor-pointer ${
+                idx === slideIdx ? 'w-8 bg-[#F2C811]' : 'w-2 bg-white/60 hover:bg-white'
+              }`}
+            />
+          ))}
         </div>
       </section>
 
