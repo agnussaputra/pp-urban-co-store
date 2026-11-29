@@ -133,7 +133,7 @@ export default function HomePage() {
           type="button"
           aria-label="Slide sebelumnya"
           onClick={() => setSlideIdx((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
-          className="absolute left-4 sm:left-7 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/85 hover:bg-white text-black flex items-center justify-center shadow-md cursor-pointer transition"
+          className="absolute left-2.5 sm:left-7 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/85 hover:bg-white text-black flex items-center justify-center shadow-md cursor-pointer transition"
         >
           <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
         </button>
@@ -141,13 +141,13 @@ export default function HomePage() {
           type="button"
           aria-label="Slide berikutnya"
           onClick={() => setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length)}
-          className="absolute right-4 sm:right-7 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/85 hover:bg-white text-black flex items-center justify-center shadow-md cursor-pointer transition"
+          className="absolute right-2.5 sm:right-7 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/85 hover:bg-white text-black flex items-center justify-center shadow-md cursor-pointer transition"
         >
           <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
         </button>
 
         {/* Editorial 3-Kolom Bersih Tanpa Kotak Putih */}
-        <div className="absolute inset-0 z-10 max-w-7xl mx-auto px-14 sm:px-20 flex flex-col justify-center">
+        <div className="absolute inset-0 z-10 max-w-7xl mx-auto px-12 sm:px-20 flex flex-col justify-center">
           <div className="grid grid-cols-1 md:grid-cols-3 items-center gap-8 text-white text-center md:text-left">
             {/* Kiri: Judul Kampanye Serif Miring */}
             <div className="space-y-1">

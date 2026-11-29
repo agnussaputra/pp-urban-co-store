@@ -33,15 +33,15 @@ export default function Navbar() {
 
   return (
     <>
-      <div className="bg-[#181818] text-neutral-300 text-[10px] font-medium tracking-[0.2em] uppercase py-2 px-4 text-center print:hidden">
-        <span className="text-[#F2C811] font-semibold">S/S26 Urban Trail</span> · Gratis Ongkir Min. Rp 400.000 · Kode:{' '}
+      <div className="bg-[#181818] text-neutral-300 text-[10px] font-medium tracking-[0.16em] uppercase py-2 px-3 text-center print:hidden">
+        <span className="text-[#F2C811] font-semibold">S/S26 Urban Trail</span> · Gratis Ongkir Min. 400rb · Kode:{' '}
         <span className="text-white underline underline-offset-4 decoration-[#F2C811]">LINKED15</span>
       </div>
 
-      <header className="sticky top-0 z-40 bg-white/92 backdrop-blur-md border-b border-neutral-200/80 print:hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] grid grid-cols-3 items-center">
-          {/* Kiri: Navigasi Minimalis */}
-          <div className="flex items-center">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-neutral-200/80 print:hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between lg:grid lg:grid-cols-3 gap-2">
+          {/* Kiri: Menu Hamburger (HP) / Navigasi (Desktop) */}
+          <div className="flex items-center shrink-0">
             <button type="button" onClick={() => setOpen(!open)} aria-label="Menu" className="lg:hidden p-2 -ml-2 rounded-lg hover:bg-neutral-100 cursor-pointer">
               {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -63,22 +63,22 @@ export default function Navbar() {
             </nav>
           </div>
 
-          {/* Tengah: Logo Transparan + Wordmark Serif Editorial */}
-          <div className="flex justify-center">
-            <Link href="/" className="inline-flex items-center gap-2.5 group">
+          {/* Tengah: Logo Transparan + Wordmark Serif (Bebas Tabrakan di HP) */}
+          <div className="flex justify-center min-w-0">
+            <Link href="/" className="inline-flex items-center gap-2 group">
               <img
                 src="/images/logo-icon-transparent.png"
                 alt="P&P"
-                className="h-6 sm:h-7 w-auto object-contain"
+                className="h-5 sm:h-7 w-auto object-contain shrink-0"
               />
-              <span className="font-serif text-lg sm:text-[22px] font-semibold tracking-tight text-[#181818] whitespace-nowrap">
+              <span className="font-serif text-[17px] sm:text-[22px] font-semibold tracking-tight text-[#181818] whitespace-nowrap">
                 P&amp;P Urban Co.
               </span>
             </Link>
           </div>
 
-          {/* Kanan: Aksi Minimalis */}
-          <div className="flex items-center justify-end gap-1 sm:gap-2">
+          {/* Kanan: Di HP hanya tampil Cart (& Owner jika login) karena Favorit & Akun sudah di Bottom Nav */}
+          <div className="flex items-center justify-end gap-1 sm:gap-2 shrink-0">
             {user?.role === 'OWNER' && (
               <Link
                 href="/owner"
@@ -87,7 +87,7 @@ export default function Navbar() {
                 <Shield className="w-3 h-3" /> Owner
               </Link>
             )}
-            <Link href="/wishlist" aria-label="Favorit" className="relative p-2 rounded-full hover:bg-neutral-100 transition">
+            <Link href="/wishlist" aria-label="Favorit" className="hidden md:flex relative p-2 rounded-full hover:bg-neutral-100 transition">
               <Heart className="w-[18px] h-[18px] text-neutral-700" />
               {wishCount > 0 && (
                 <span className="absolute top-0.5 right-0.5 bg-[#181818] text-[#F2C811] text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
@@ -95,11 +95,11 @@ export default function Navbar() {
                 </span>
               )}
             </Link>
-            <Link href={user ? '/account' : '/login'} className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-700 hover:text-black px-2.5 py-2 rounded-full hover:bg-neutral-100 transition">
+            <Link href={user ? '/account' : '/login'} className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-700 hover:text-black px-2.5 py-2 rounded-full hover:bg-neutral-100 transition">
               <User className="w-[18px] h-[18px]" />
-              <span className="hidden sm:inline">{user ? user.fullName.split(' ')[0] : 'Masuk'}</span>
+              <span>{user ? user.fullName.split(' ')[0] : 'Masuk'}</span>
             </Link>
-            <Link href="/checkout" className="inline-flex items-center gap-2 bg-[#181818] hover:bg-neutral-800 text-white px-3.5 py-2 rounded-full text-xs font-semibold transition">
+            <Link href="/checkout" className="inline-flex items-center gap-1.5 sm:gap-2 bg-[#181818] hover:bg-neutral-800 text-white px-3 sm:px-3.5 py-2 rounded-full text-xs font-semibold transition">
               <ShoppingBag className="w-3.5 h-3.5 text-[#F2C811]" />
               <span className="hidden sm:inline">Cart</span>
               <span className="text-[#F2C811] font-bold text-[11px]">{totalQty}</span>
