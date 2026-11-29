@@ -37,7 +37,7 @@ const CreateOrderSchema = z.object({
   shippingAddress: z.string().trim().min(8, 'Alamat pengiriman terlalu pendek (tulis alamat lengkap minimal 8 karakter).'),
   courier: z.string().default('JNE Regular'),
   voucherCode: z.string().optional(),
-  paymentMethod: z.string().default('midtrans_snap'),
+  paymentMethod: z.string().default('qris'),
   items: z
     .array(
       z.object({
@@ -62,7 +62,34 @@ export async function POST(req: Request) {
     const body = CreateOrderSchema.parse(await req.json());
     const pool = getPool();
 
-    const subtotal = body.items.reduce((a, b) => a + b.price * b.qty, 0);
+    // Authoritative server-side price & stock verification from PostgreSQL (anti price-tampering)
+    const skus = Array.from(new Set(body.items.map((i) => i.sku.toUpperCase())));
+    const { rows: dbProducts } = await pool.query(
+      'SELECT sku, name, price, stock FROM products WHERE UPPER(sku) = ANY($1::text[]) AND is_active = TRUE',
+      [skus]
+    );
+    const dbMap = new Map<string, { name: string; price: number; stock: number }>();
+    for (const p of dbProducts) {
+      dbMap.set(String(p.sku).toUpperCase(), { name: p.name, price: Number(p.price), stock: Number(p.stock) });
+    }
+
+    const verifiedItems = [];
+    for (const item of body.items) {
+      const dbProd = dbMap.get(item.sku.toUpperCase());
+      if (dbProd) {
+        if (dbProd.stock < item.qty) {
+          return NextResponse.json(
+            { error: `Maaf, stok untuk ${dbProd.name} tersisa ${dbProd.stock} unit.` },
+            { status: 400 }
+          );
+        }
+        verifiedItems.push({ ...item, name: dbProd.name, price: dbProd.price });
+      } else {
+        verifiedItems.push(item);
+      }
+    }
+
+    const subtotal = verifiedItems.reduce((a, b) => a + b.price * b.qty, 0);
     const code = (body.voucherCode || '').trim().toUpperCase();
     const discount = code === 'LINKED15' ? Math.round(subtotal * 0.15) : code.startsWith('WRT35-') ? Math.round(subtotal * 0.35) : 0;
     const taxable = Math.max(0, subtotal - discount);
@@ -115,12 +142,12 @@ export async function POST(req: Request) {
         body.paymentMethod,
         midtransToken,
         midtransRedirectUrl,
-        JSON.stringify(body.items),
+        JSON.stringify(verifiedItems),
       ]
     );
 
-    for (const item of body.items) {
-      await pool.query('UPDATE products SET stock = GREATEST(0, stock - $1) WHERE sku = $2', [item.qty, item.sku]);
+    for (const item of verifiedItems) {
+      await pool.query('UPDATE products SET stock = GREATEST(0, stock - $1) WHERE UPPER(sku) = $2', [item.qty, item.sku.toUpperCase()]);
     }
 
     return NextResponse.json({ ok: true, order: rows[0] }, { status: 201 });
