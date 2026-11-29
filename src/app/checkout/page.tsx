@@ -1,11 +1,20 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Trash2, Upload, CheckCircle2, Copy, Check, QrCode, Building, Store, Printer } from 'lucide-react';
+import { Trash2, Upload, CheckCircle2, Copy, Check, QrCode, Building, Store, Printer, MapPin, Plus } from 'lucide-react';
 import { useCartStore } from '@/store/cartStore';
 import { compressImageFile } from '@/lib/compressImage';
 
 const fmt = (n: number) => 'Rp ' + Math.round(n).toLocaleString('id-ID');
+
+interface SavedAddress {
+  id: string;
+  label: string;
+  recipient_name: string;
+  phone: string;
+  full_address: string;
+  is_primary: boolean;
+}
 
 interface StoreSettings {
   bank_name?: string;
@@ -17,6 +26,11 @@ interface StoreSettings {
 
 export default function CheckoutPage() {
   const { items, updateQty, removeItem, clear } = useCartStore();
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
+  const [selectedAddrId, setSelectedAddrId] = useState<string>('new');
+  const [addrLabel, setAddrLabel] = useState('Rumah');
+  const [saveNewAddr, setSaveNewAddr] = useState(true);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -44,6 +58,31 @@ export default function CheckoutPage() {
     fetch('/api/settings')
       .then((r) => r.json())
       .then((d) => setSettings(d.settings || {}))
+      .catch(() => {});
+
+    fetch('/api/auth/me')
+      .then((r) => r.json())
+      .then((me) => {
+        if (me.user) {
+          setLoggedIn(true);
+          setName((prev) => prev || me.user.fullName || '');
+          setEmail((prev) => prev || me.user.email || '');
+          fetch('/api/addresses')
+            .then((r) => r.json())
+            .then((ad) => {
+              const list: SavedAddress[] = ad.addresses || [];
+              setSavedAddresses(list);
+              if (list.length > 0) {
+                const primary = list.find((a) => a.is_primary) || list[0];
+                setSelectedAddrId(primary.id);
+                setName(primary.recipient_name);
+                setPhone(primary.phone);
+                setAddress(primary.full_address);
+              }
+            })
+            .catch(() => {});
+        }
+      })
       .catch(() => {});
   }, []);
 
@@ -85,6 +124,13 @@ export default function CheckoutPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Checkout gagal. Periksa kembali data pengirimanmu.');
+      if (loggedIn && selectedAddrId === 'new' && saveNewAddr) {
+        fetch('/api/addresses', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ label: addrLabel || 'Rumah', recipientName: name, phone, fullAddress: address, isPrimary: savedAddresses.length === 0 }),
+        }).catch(() => {});
+      }
       setCreatedOrder(data.order);
       clear();
       if (data.order?.midtrans_redirect_url) {
@@ -247,6 +293,45 @@ export default function CheckoutPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <form onSubmit={submitOrder} className="lg:col-span-7 rounded-3xl bg-white border p-6 sm:p-8 space-y-5">
             <h2 className="font-extrabold text-lg">Data Pengiriman</h2>
+            {loggedIn && savedAddresses.length > 0 && (
+              <div className="space-y-2.5 p-4 rounded-2xl bg-neutral-50 border">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-extrabold flex items-center gap-1.5"><MapPin className="w-4 h-4 text-[#B45309]" /> Pilih Alamat Tersimpan</p>
+                  <button
+                    type="button"
+                    onClick={() => { setSelectedAddrId('new'); setAddress(''); }}
+                    className="inline-flex items-center gap-1 text-[11px] font-bold underline cursor-pointer"
+                  >
+                    <Plus className="w-3 h-3" /> Pakai Alamat Lain
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {savedAddresses.map((a) => (
+                    <button
+                      key={a.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedAddrId(a.id);
+                        setName(a.recipient_name);
+                        setPhone(a.phone);
+                        setAddress(a.full_address);
+                      }}
+                      className={`p-3 rounded-xl border text-left text-xs cursor-pointer transition ${
+                        selectedAddrId === a.id ? 'bg-[#FEF9DB] border-[#181818]' : 'bg-white hover:bg-neutral-100'
+                      }`}
+                    >
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-extrabold">{a.label}</span>
+                        {a.is_primary && <span className="px-1.5 py-0.5 rounded bg-[#181818] text-[#F2C811] text-[9px] font-extrabold">UTAMA</span>}
+                      </div>
+                      <p className="font-semibold mt-1 truncate">{a.recipient_name} · {a.phone}</p>
+                      <p className="text-[11px] text-neutral-500 line-clamp-2 mt-0.5">{a.full_address}</p>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {error && <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold leading-relaxed">{error}</div>}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
@@ -266,6 +351,22 @@ export default function CheckoutPage() {
               <label className="block text-xs font-bold mb-1">Alamat Lengkap</label>
               <textarea required rows={3} value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Jl. Contoh No. 12, Kec., Kota, Kode Pos" className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
             </div>
+            {loggedIn && selectedAddrId === 'new' && (
+              <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-neutral-50 border text-xs">
+                <label className="inline-flex items-center gap-2 font-semibold cursor-pointer">
+                  <input type="checkbox" checked={saveNewAddr} onChange={(e) => setSaveNewAddr(e.target.checked)} className="accent-[#181818]" />
+                  <span>Simpan alamat ini ke Buku Alamat saya</span>
+                </label>
+                {saveNewAddr && (
+                  <select value={addrLabel} onChange={(e) => setAddrLabel(e.target.value)} className="px-2.5 py-1 rounded-lg border bg-white text-xs font-bold">
+                    <option>Rumah</option>
+                    <option>Kantor</option>
+                    <option>Kos</option>
+                    <option>Lainnya</option>
+                  </select>
+                )}
+              </div>
+            )}
             <div>
               <label className="block text-xs font-bold mb-1">Kurir Pengiriman</label>
               <select value={courier} onChange={(e) => setCourier(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border text-sm bg-white">

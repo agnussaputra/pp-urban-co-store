@@ -125,6 +125,17 @@ export async function ensureSchemaAndSeed(force = false) {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
+    CREATE TABLE IF NOT EXISTS user_addresses (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      label VARCHAR(60) NOT NULL DEFAULT 'Rumah',
+      recipient_name VARCHAR(150) NOT NULL,
+      phone VARCHAR(40) NOT NULL,
+      full_address TEXT NOT NULL,
+      is_primary BOOLEAN NOT NULL DEFAULT FALSE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+
     CREATE TABLE IF NOT EXISTS vouchers (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
       code VARCHAR(40) NOT NULL UNIQUE,
