@@ -244,8 +244,8 @@ export default function OwnerPanelPage() {
     notify('Laporan Penjualan (.CSV) berhasil diunduh!');
   };
 
-  const handleSaveSettings = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSaveSettings = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     const res = await fetch('/api/settings', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -609,7 +609,7 @@ export default function OwnerPanelPage() {
                   <h2 className="font-extrabold text-lg">Foto Banner Utama (Hero Beranda)</h2>
                   <p className="text-xs text-neutral-500">Ganti foto slide Beranda dengan foto asli produk/modelmu sendiri (format JPG/PNG lanskap) lalu klik Simpan Pengaturan.</p>
                 </div>
-                <button type="button" onClick={handleSaveSettings} className="px-5 py-2.5 rounded-full bg-[#141414] text-[#F2C811] text-xs font-extrabold uppercase cursor-pointer">
+                <button type="button" onClick={() => { void handleSaveSettings(); }} className="px-5 py-2.5 rounded-full bg-[#141414] text-[#F2C811] text-xs font-extrabold uppercase cursor-pointer">
                   Simpan Banner
                 </button>
               </div>
