@@ -29,32 +29,48 @@ export default function AccountPage() {
   const [newPass, setNewPass] = useState('');
   const [msg, setMsg] = useState('');
 
+  const applyAccountData = (d: {
+    profile?: { fullName: string; email: string; phone?: string; role: string };
+    orders?: Array<{ id: string; order_number: string; grand_total: number; order_status: string; payment_status: string; tracking_number?: string }>;
+    addresses?: Array<{ id: string; label: string; recipient_name: string; phone: string; full_address: string; is_primary: boolean }>;
+  }) => {
+    if (d.profile) {
+      setUser(d.profile);
+      setPName(d.profile.fullName || '');
+      setPEmail(d.profile.email || '');
+      setPPhone(d.profile.phone || '');
+      setAName(d.profile.fullName || '');
+      setAPhone(d.profile.phone || '');
+    }
+    if (Array.isArray(d.orders)) setOrders(d.orders);
+    if (Array.isArray(d.addresses)) setAddresses(d.addresses);
+  };
+
   useEffect(() => {
-    fetch('/api/auth/profile', { cache: 'no-store' })
+    try {
+      const cached = sessionStorage.getItem('pp-account-cache-v1');
+      if (cached) applyAccountData(JSON.parse(cached));
+    } catch {}
+
+    fetch('/api/account/bootstrap', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (!d?.profile) {
+          try { sessionStorage.removeItem('pp-account-cache-v1'); } catch {}
           router.push('/login');
           return;
         }
-        const prof = d.profile;
-        setUser(prof);
-        setPName(prof.fullName || '');
-        setPEmail(prof.email || '');
-        setPPhone(prof.phone || '');
-        setAName(prof.fullName || '');
-        setAPhone(prof.phone || '');
-        fetch('/api/orders')
-          .then((r) => r.json())
-          .then((o) => setOrders(o.orders || []));
-        fetch('/api/addresses')
-          .then((r) => r.json())
-          .then((a) => setAddresses(a.addresses || []));
+        applyAccountData(d);
+        try { sessionStorage.setItem('pp-account-cache-v1', JSON.stringify(d)); } catch {}
       })
       .catch(() => router.push('/login'));
   }, [router]);
 
   const logout = async () => {
+    try {
+      sessionStorage.removeItem('pp-account-cache-v1');
+      sessionStorage.removeItem('pp-owner-cache-v1');
+    } catch {}
     await fetch('/api/auth/logout', { method: 'POST' });
     window.location.href = '/';
   };
