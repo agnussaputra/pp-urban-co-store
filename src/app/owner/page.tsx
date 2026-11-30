@@ -99,44 +99,58 @@ export default function OwnerPanelPage() {
     setTimeout(() => setToast(''), 3000);
   };
 
-  const loadAll = async () => {
-    const [pr, or, wr, br, sr, vr] = await Promise.all([
-      fetch('/api/products?all=1').then((r) => r.json()),
-      fetch('/api/orders').then((r) => r.json()),
-      fetch('/api/warranty').then((r) => r.json()),
-      fetch('/api/b2b').then((r) => r.json()),
-      fetch('/api/settings').then((r) => r.json()),
-      fetch('/api/vouchers').then((r) => r.json()),
-    ]);
-    setProducts(pr.products || []);
-    setOrders(or.orders || []);
-    setClaims(wr.claims || []);
-    setRfqs(br.rfqs || []);
-    setVouchers(vr.vouchers || []);
-    if (sr.settings) {
-      setBankName(sr.settings.bank_name || 'BCA');
-      setBankAccount(sr.settings.bank_account || '');
-      setBankHolder(sr.settings.bank_holder || '');
-      setWaAdmin(sr.settings.whatsapp_admin || '');
-      setQrisImg(sr.settings.qris_image_url || '');
-      setHeroSlide1(sr.settings.hero_slide_1 || '');
-      setHeroSlide2(sr.settings.hero_slide_2 || '');
-      setHeroSlide3(sr.settings.hero_slide_3 || '');
-      setPromoBarText(sr.settings.promo_bar_text || '');
+  const applyBootstrapData = (d: {
+    products?: ProductItem[];
+    orders?: OrderItem[];
+    claims?: Array<{ id: string; claim_number: string; customer_name: string; product_name: string; damage_type: string; status: string; voucher_code?: string }>;
+    rfqs?: Array<{ id: string; rfq_number: string; company_name: string; product_name?: string; qty: number; total_estimate: number; status: string }>;
+    vouchers?: Array<{ id: string; code: string; discount_pct: number; min_order: number; is_active: boolean }>;
+    settings?: Record<string, string>;
+  }) => {
+    setProducts(d.products || []);
+    setOrders(d.orders || []);
+    setClaims(d.claims || []);
+    setRfqs(d.rfqs || []);
+    setVouchers(d.vouchers || []);
+    if (d.settings) {
+      setBankName(d.settings.bank_name || 'BCA');
+      setBankAccount(d.settings.bank_account || '');
+      setBankHolder(d.settings.bank_holder || '');
+      setWaAdmin(d.settings.whatsapp_admin || '');
+      setQrisImg(d.settings.qris_image_url || '');
+      setHeroSlide1(d.settings.hero_slide_1 || '');
+      setHeroSlide2(d.settings.hero_slide_2 || '');
+      setHeroSlide3(d.settings.hero_slide_3 || '');
+      setPromoBarText(d.settings.promo_bar_text || '');
     }
   };
 
+  const loadAll = async () => {
+    try {
+      const res = await fetch('/api/owner/bootstrap', { cache: 'no-store' });
+      if (res.status === 403 || res.status === 401) {
+        setAuthState('denied');
+        return;
+      }
+      if (!res.ok) return;
+      const d = await res.json();
+      setAuthState('ok');
+      applyBootstrapData(d);
+      try {
+        sessionStorage.setItem('pp-owner-cache-v1', JSON.stringify(d));
+      } catch {}
+    } catch {}
+  };
+
   useEffect(() => {
-    fetch('/api/auth/me')
-      .then((r) => r.json())
-      .then((d) => {
-        if (d.user?.role === 'OWNER') {
-          setAuthState('ok');
-          loadAll();
-        } else {
-          setAuthState('denied');
-        }
-      });
+    try {
+      const cached = sessionStorage.getItem('pp-owner-cache-v1');
+      if (cached) {
+        applyBootstrapData(JSON.parse(cached));
+        setAuthState('ok');
+      }
+    } catch {}
+    loadAll();
   }, []);
 
   const readImageFile = (file: File | undefined, cb: (dataUrl: string) => void, maxW = 1400) => {
