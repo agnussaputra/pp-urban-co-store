@@ -254,9 +254,8 @@ export default function AccountPage() {
                           <button
                             type="button"
                             onClick={async () => {
+                              setAddresses((prev) => prev.map((x) => ({ ...x, is_primary: x.id === a.id })));
                               await fetch('/api/addresses', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: a.id }) });
-                              const r = await fetch('/api/addresses').then((x) => x.json());
-                              setAddresses(r.addresses || []);
                             }}
                             className="px-2.5 py-1 rounded-lg border bg-white font-bold cursor-pointer"
                           >
@@ -266,9 +265,8 @@ export default function AccountPage() {
                         <button
                           type="button"
                           onClick={async () => {
+                            setAddresses((prev) => prev.filter((x) => x.id !== a.id));
                             await fetch(`/api/addresses?id=${a.id}`, { method: 'DELETE' });
-                            const r = await fetch('/api/addresses').then((x) => x.json());
-                            setAddresses(r.addresses || []);
                           }}
                           className="p-1 text-neutral-400 hover:text-red-600 cursor-pointer"
                         >

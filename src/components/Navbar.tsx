@@ -27,7 +27,23 @@ export default function Navbar() {
   const [promoBar, setPromoBar] = useState('');
 
   useEffect(() => {
-    fetch('/api/settings').then((r) => r.json()).then((d) => { if (d.settings?.promo_bar_text) setPromoBar(d.settings.promo_bar_text); }).catch(() => {});
+    try {
+      const cachedPromo = sessionStorage.getItem('pp-promo-bar');
+      if (cachedPromo !== null) setPromoBar(cachedPromo);
+      else {
+        fetch('/api/settings')
+          .then((r) => r.json())
+          .then((d) => {
+            const val = d.settings?.promo_bar_text || '';
+            setPromoBar(val);
+            try { sessionStorage.setItem('pp-promo-bar', val); } catch {}
+          })
+          .catch(() => {});
+      }
+    } catch {}
+  }, []);
+
+  useEffect(() => {
     fetch('/api/auth/me', { cache: 'no-store' })
       .then((r) => r.json())
       .then((d) => setUser(d.user || null))
