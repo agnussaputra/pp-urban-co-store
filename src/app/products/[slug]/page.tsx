@@ -42,6 +42,10 @@ export default function ProductDetailPage() {
   const [size, setSize] = useState('L');
   const [added, setAdded] = useState(false);
   const [showSizeGuide, setShowSizeGuide] = useState(false);
+  const [showQuickFit, setShowQuickFit] = useState(false);
+  const [fitH, setFitH] = useState(170);
+  const [fitW, setFitW] = useState(65);
+  const [recentProducts, setRecentProducts] = useState<Product[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [revName, setRevName] = useState('');
   const [revRating, setRevRating] = useState(5);
@@ -86,6 +90,25 @@ export default function ProductDetailPage() {
   };
 
   if (!product) return <div className="max-w-5xl mx-auto px-4 py-20 text-center text-sm text-neutral-500">Memuat detail produk...</div>;
+
+  useEffect(() => {
+    if (!product) return;
+    try {
+      const key = 'pp-recently-viewed-v1';
+      const raw = JSON.parse(localStorage.getItem(key) || '[]') as Product[];
+      const next = [product, ...raw.filter((x) => x.slug !== product.slug)].slice(0, 5);
+      localStorage.setItem(key, JSON.stringify(next));
+      setRecentProducts(next.filter((x) => x.slug !== product.slug).slice(0, 4));
+    } catch {}
+  }, [product]);
+
+  const quickFitSize = (() => {
+    const score = fitH * 0.45 + fitW * 0.85;
+    if (score < 123) return 'S';
+    if (score < 135) return 'M';
+    if (score < 149) return 'L';
+    return 'XL';
+  })();
 
   const avgRating = reviews.length ? (reviews.reduce((a, b) => a + b.rating, 0) / reviews.length).toFixed(1) : '5.0';
   const isWished = wishItems.some((w) => w.productId === product.id);
@@ -164,9 +187,14 @@ export default function ProductDetailPage() {
             <div className="mt-6">
               <div className="flex items-center justify-between mb-2">
                 <p className="text-xs font-bold uppercase">Pilih Ukuran:</p>
-                <button type="button" onClick={() => setShowSizeGuide(true)} className="inline-flex items-center gap-1 text-xs font-bold underline cursor-pointer text-neutral-600 hover:text-black">
-                  <Ruler className="w-3.5 h-3.5" /> Panduan Ukuran
-                </button>
+                <div className="flex items-center gap-3">
+                  <button type="button" onClick={() => setShowQuickFit((v) => !v)} className="text-xs font-bold text-amber-700 hover:text-black underline cursor-pointer">
+                    {showQuickFit ? 'Tutup Cek Ukuran' : 'Cek Ukuran Cepat'}
+                  </button>
+                  <button type="button" onClick={() => setShowSizeGuide(true)} className="inline-flex items-center gap-1 text-xs font-bold underline cursor-pointer text-neutral-600 hover:text-black">
+                    <Ruler className="w-3.5 h-3.5" /> Panduan Ukuran
+                  </button>
+                </div>
               </div>
               <div className="flex flex-wrap gap-2">
                 {(product.sizes_json || ['M', 'L', 'XL']).map((sz) => (
@@ -180,6 +208,36 @@ export default function ProductDetailPage() {
                   </button>
                 ))}
               </div>
+              {showQuickFit && (
+                <div className="mt-3 p-3.5 rounded-2xl bg-[#FAF8F2] border border-amber-200 space-y-2.5 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="font-extrabold text-neutral-800">Rekomendasi Ukuran Cepat</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if ((product.sizes_json || []).includes(quickFitSize)) setSize(quickFitSize);
+                        setShowQuickFit(false);
+                      }}
+                      className="px-2.5 py-1 rounded-full bg-[#181818] text-[#F2C811] text-[10px] font-extrabold cursor-pointer"
+                    >
+                      Pakai Ukuran {quickFitSize}
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <label className="space-y-1">
+                      <span className="text-[11px] font-bold text-neutral-600">Tinggi: {fitH} cm</span>
+                      <input type="range" min={150} max={195} value={fitH} onChange={(e) => setFitH(Number(e.target.value))} className="w-full accent-[#181818]" />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="text-[11px] font-bold text-neutral-600">Berat: {fitW} kg</span>
+                      <input type="range" min={45} max={110} value={fitW} onChange={(e) => setFitW(Number(e.target.value))} className="w-full accent-[#181818]" />
+                    </label>
+                  </div>
+                  <p className="text-[11px] text-neutral-600">
+                    Saran untukmu: <strong className="text-black">Ukuran {quickFitSize}</strong> (klik tombol di atas untuk langsung memilih).
+                  </p>
+                </div>
+              )}
             </div>
           </div>
           <div className="mt-8 flex flex-col gap-3">
@@ -325,6 +383,26 @@ export default function ProductDetailPage() {
             <p className="text-[11px] text-neutral-500">Toleransi jahitan ±1–2 cm. Garansi tukar size 7 hari jika kebesaran/kekecilan.</p>
           </div>
         </div>
+      )}
+    
+      {recentProducts.length > 0 && (
+        <section className="space-y-4">
+          <h2 className="text-xl font-black">Terakhir Kamu Lihat</h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {recentProducts.map((rp) => (
+              <Link key={rp.id} href={`/products/${rp.slug}`} className="group rounded-2xl bg-white border overflow-hidden hover:shadow-md transition">
+                <div className="aspect-[3/4] bg-neutral-100 overflow-hidden">
+                  <img src={rp.image_url} alt={rp.name} className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                </div>
+                <div className="p-3">
+                  <p className="text-[10px] font-bold uppercase text-neutral-400">{rp.category}</p>
+                  <p className="text-xs font-bold line-clamp-1 mt-0.5">{rp.name}</p>
+                  <p className="text-xs font-extrabold mt-1">{fmt(rp.price)}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
       )}
     </main>
   );

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Trash2, Upload, CheckCircle2, Copy, Check, QrCode, Building, Store, Printer, MapPin, Plus } from 'lucide-react';
 import { useCartStore } from '@/store/cartStore';
 import { compressImageFile } from '@/lib/compressImage';
+import { SHIPPING_ZONES, calculateShippingCost } from '@/lib/shipping';
 
 const fmt = (n: number) => 'Rp ' + Math.round(n).toLocaleString('id-ID');
 
@@ -117,6 +118,7 @@ export default function CheckoutPage() {
           customerPhone: phone,
           shippingAddress: address,
           courier,
+          shippingZone,
           voucherCode: code || undefined,
           paymentMethod,
           items: items.map((i) => ({ productId: i.productId, sku: i.sku, name: i.name, size: i.size, price: i.price, qty: i.qty })),
@@ -369,7 +371,17 @@ export default function CheckoutPage() {
             )}
             <div>
               <label className="block text-xs font-bold mb-1">Kurir Pengiriman</label>
-              <select value={courier} onChange={(e) => setCourier(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border text-sm bg-white">
+              <div className="space-y-1">
+                  <label className="block text-[11px] font-bold text-neutral-500 uppercase">Zona Wilayah Pengiriman (Estimasi Ongkir Otomatis)</label>
+                  <select value={shippingZone} onChange={(e) => setShippingZone(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border text-sm bg-white">
+                    {SHIPPING_ZONES.map((z) => (
+                      <option key={z.id} value={z.id}>
+                        {z.label} · Est. {z.eta} (Mulai Rp {z.baseRate.toLocaleString('id-ID')})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <select value={courier} onChange={(e) => setCourier(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border text-sm bg-white">
                 <option>JNE Regular (2-3 Hari)</option>
                 <option>SiCepat BEST (1-2 Hari)</option>
                 <option>Same-Day Kurir Internal (Jabodetabek/Bandung)</option>

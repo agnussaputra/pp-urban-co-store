@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { ensureSchemaAndSeed, getPool, hasDatabase } from '@/lib/db';
 import { getSessionUser } from '@/lib/auth';
 import { formatFriendlyError } from '@/lib/formatError';
+import { calculateShippingCost } from '@/lib/shipping';
 
 export async function GET(req: Request) {
   if (!hasDatabase()) return NextResponse.json({ orders: [], dbConnected: false });
@@ -36,6 +37,7 @@ const CreateOrderSchema = z.object({
   customerPhone: z.string().trim().min(9, 'Nomor WhatsApp terlalu pendek (minimal 9 angka).'),
   shippingAddress: z.string().trim().min(8, 'Alamat pengiriman terlalu pendek (tulis alamat lengkap minimal 8 karakter).'),
   courier: z.string().default('JNE Regular'),
+  shippingZone: z.string().default('jabodetabek'),
   voucherCode: z.string().optional(),
   paymentMethod: z.string().default('qris'),
   items: z
@@ -107,7 +109,7 @@ export async function POST(req: Request) {
     }
     const taxable = Math.max(0, subtotal - discount);
     const tax = Math.round(taxable * 0.11);
-    const shippingCost = body.courier.includes('Click & Collect') || subtotal >= 400000 ? 0 : 18000;
+    const shippingCost = calculateShippingCost(body.shippingZone, body.courier, subtotal);
     const grandTotal = taxable + tax + shippingCost;
     const orderNumber = `PP-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.floor(1000 + Math.random() * 8999)}`;
 
