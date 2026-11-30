@@ -37,6 +37,7 @@ export default function CheckoutPage() {
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
   const [courier, setCourier] = useState('JNE Regular (2-3 Hari)');
+  const [shippingZone, setShippingZone] = useState('jabodetabek');
   const [paymentMethod, setPaymentMethod] = useState<'qris' | 'bank_transfer' | 'cod_outlet'>('qris');
   const [voucher, setVoucher] = useState('');
   const [appliedPct, setAppliedPct] = useState<number>(0);
@@ -94,7 +95,7 @@ export default function CheckoutPage() {
   const discount = Math.round(subtotal * (activePct / 100));
   const taxable = Math.max(0, subtotal - discount);
   const tax = Math.round(taxable * 0.11);
-  const shipping = courier.includes('Click & Collect') || subtotal >= 400000 || subtotal === 0 ? 0 : 18000;
+  const shipping = subtotal === 0 ? 0 : calculateShippingCost(shippingZone, courier, subtotal);
   const grandTotal = taxable + tax + shipping;
 
   const copyText = (label: string, text: string) => {

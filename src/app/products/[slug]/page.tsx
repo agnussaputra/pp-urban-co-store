@@ -2,10 +2,11 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import { Star, Heart, Ruler, X, Share2, CloudRain, Wind, ShieldCheck, Sparkles } from 'lucide-react';
+import { Star, Heart, Ruler, X, Share2, CloudRain, Wind, ShieldCheck, Sparkles, Download } from 'lucide-react';
 import { useCartStore } from '@/store/cartStore';
 import { useWishlistStore } from '@/store/wishlistStore';
 import { INITIAL_CATALOG } from '@/lib/catalog';
+import { downloadIGStoryPoster } from '@/lib/storyPoster';
 
 interface Product {
   id: string;
@@ -271,6 +272,13 @@ export default function ProductDetailPage() {
                 className="flex-1 py-2.5 rounded-full border bg-white hover:bg-neutral-50 text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Share2 className="w-3.5 h-3.5" /> Bagikan ke WhatsApp
+              </button>
+              <button
+                type="button"
+                onClick={() => downloadIGStoryPoster(product)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#181818] text-[#F2C811] text-xs font-bold hover:bg-neutral-800 cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" /> Poster IG Story (9:16)
               </button>
               <button
                 type="button"
