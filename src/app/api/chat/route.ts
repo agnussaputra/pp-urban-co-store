@@ -176,43 +176,46 @@ ATURAN PENTING:
 KATALOG PRODUK LIVE SAAT INI:
 ${catalogSummary}`;
 
-    // 1. Primary: Groq Free AI (ultra-fast <0.5s, zero Cloud Console friction)
+    // 1. Primary: Groq Free AI (Nov 2026 active Free-Tier models: gpt-oss-120b, gpt-oss-20b, qwen3.8-27b)
     const groqKey = (process.env.GROQ_API_KEY || '').trim();
     if (groqKey.length > 10) {
-      try {
-        const gqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${groqKey}`,
-          },
-          body: JSON.stringify({
-            model: 'llama-3.3-70b-versatile',
-            temperature: 0.7,
-            max_tokens: 360,
-            messages: [
-              { role: 'system', content: systemPrompt },
-              ...history.map((h) => ({
-                role: h.role === 'user' ? 'user' : 'assistant',
-                content: h.text,
-              })),
-              { role: 'user', content: message },
-            ],
-          }),
-        });
-        if (gqRes.ok) {
-          const gqData = await gqRes.json();
-          const reply = gqData?.choices?.[0]?.message?.content?.trim();
-          if (reply) {
-            return NextResponse.json({
-              reply,
-              mode: 'groq',
-              suggestedProducts: pickSuggestedProducts(reply, message, products),
-            });
+      for (const gqModel of ['openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'qwen/qwen3.8-27b']) {
+        try {
+          const gqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${groqKey}`,
+            },
+            body: JSON.stringify({
+              model: gqModel,
+              temperature: 0.7,
+              max_tokens: 360,
+              messages: [
+                { role: 'system', content: systemPrompt },
+                ...history.map((h) => ({
+                  role: h.role === 'user' ? 'user' : 'assistant',
+                  content: h.text,
+                })),
+                { role: 'user', content: message },
+              ],
+            }),
+          });
+          if (gqRes.ok) {
+            const gqData = await gqRes.json();
+            const reply = gqData?.choices?.[0]?.message?.content?.trim();
+            if (reply) {
+              return NextResponse.json({
+                reply,
+                mode: 'groq',
+                model: gqModel,
+                suggestedProducts: pickSuggestedProducts(reply, message, products),
+              });
+            }
           }
+        } catch {
+          // try next active Groq model
         }
-      } catch {
-        // continue to Gemini or smart fallback
       }
     }
 
