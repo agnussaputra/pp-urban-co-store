@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { ensureSchemaAndSeed, getPool, hasDatabase } from '@/lib/db';
@@ -13,6 +14,10 @@ const RegisterSchema = z.object({
 });
 
 export async function POST(req: Request) {
+  const rl = checkRateLimit(`register:${getClientIp(req)}`, 8, 15 * 60 * 1000);
+  if (!rl.allowed) {
+    return NextResponse.json({ error: 'Terlalu banyak permintaan. Coba lagi beberapa menit lagi.' }, { status: 429 });
+  }
   try {
     if (!hasDatabase()) {
       return NextResponse.json({ error: 'Database belum terhubung. Silakan coba lagi nanti.' }, { status: 503 });

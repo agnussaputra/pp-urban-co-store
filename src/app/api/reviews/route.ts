@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 import { ensureSchemaAndSeed, getPool, hasDatabase } from '@/lib/db';
 
 export async function GET(req: Request) {
@@ -19,6 +20,10 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  const rl = checkRateLimit(`reviews:${getClientIp(req)}`, 10, 15 * 60 * 1000);
+  if (!rl.allowed) {
+    return NextResponse.json({ error: 'Terlalu banyak permintaan. Coba lagi beberapa menit lagi.' }, { status: 429 });
+  }
   if (!hasDatabase()) return NextResponse.json({ error: 'Database belum terhubung' }, { status: 503 });
   await ensureSchemaAndSeed();
   const { productId, reviewerName, rating, comment } = await req.json();

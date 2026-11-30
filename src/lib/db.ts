@@ -30,6 +30,19 @@ export async function ensureSchemaAndSeed(force = false) {
     return { mode: 'postgresql', message: 'Database sudah siap (cached).' };
   }
   const pool = getPool();
+  if (!force) {
+    try {
+      const { rows } = await pool.query(
+        "SELECT to_regclass('public.user_addresses') AS ua, to_regclass('public.vouchers') AS vc, to_regclass('public.orders') AS ord"
+      );
+      if (rows[0]?.ua && rows[0]?.vc && rows[0]?.ord) {
+        global.__ppInitialized = true;
+        return { mode: 'postgresql', message: 'Database sudah siap (fast-check).' };
+      }
+    } catch {
+      // fall through to full schema initialization
+    }
+  }
 
   await pool.query(`
     CREATE EXTENSION IF NOT EXISTS "pgcrypto";

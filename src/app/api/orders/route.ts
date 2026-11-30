@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 import { z } from 'zod';
 import { ensureSchemaAndSeed, getPool, hasDatabase } from '@/lib/db';
 import { getSessionUser } from '@/lib/auth';
@@ -55,6 +56,10 @@ const CreateOrderSchema = z.object({
 });
 
 export async function POST(req: Request) {
+  const rl = checkRateLimit(`orders:${getClientIp(req)}`, 12, 15 * 60 * 1000);
+  if (!rl.allowed) {
+    return NextResponse.json({ error: 'Terlalu banyak permintaan. Coba lagi beberapa menit lagi.' }, { status: 429 });
+  }
   try {
     if (!hasDatabase()) {
       return NextResponse.json({ error: 'Database belum terhubung. Hubungi admin toko.' }, { status: 503 });
