@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import { Star, Heart, Ruler, X, Share2 } from 'lucide-react';
+import { Star, Heart, Ruler, X, Share2, CloudRain, Wind, ShieldCheck, Sparkles } from 'lucide-react';
 import { useCartStore } from '@/store/cartStore';
 import { useWishlistStore } from '@/store/wishlistStore';
 import { INITIAL_CATALOG } from '@/lib/catalog';
@@ -136,6 +136,30 @@ export default function ProductDetailPage() {
                   {s}
                 </span>
               ))}
+            </div>
+
+            {/* Weather Rating & Care Guide Icons */}
+            <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className="rounded-xl bg-[#F8F7F4] border border-neutral-200/80 p-2.5 text-center">
+                <CloudRain className="w-4 h-4 mx-auto text-[#181818]" />
+                <p className="text-[10px] font-extrabold mt-1">Water-Repellent</p>
+                <p className="text-[9px] text-neutral-500">Tahan Hujan Ringan–Sedang</p>
+              </div>
+              <div className="rounded-xl bg-[#F8F7F4] border border-neutral-200/80 p-2.5 text-center">
+                <Wind className="w-4 h-4 mx-auto text-[#181818]" />
+                <p className="text-[10px] font-extrabold mt-1">Windproof</p>
+                <p className="text-[9px] text-neutral-500">Nyaman Komuter Motor</p>
+              </div>
+              <div className="rounded-xl bg-[#F8F7F4] border border-neutral-200/80 p-2.5 text-center">
+                <ShieldCheck className="w-4 h-4 mx-auto text-emerald-700" />
+                <p className="text-[10px] font-extrabold mt-1">Lifetime Warranty</p>
+                <p className="text-[9px] text-neutral-500">Gratis Reparasi Jahitan</p>
+              </div>
+              <div className="rounded-xl bg-[#F8F7F4] border border-neutral-200/80 p-2.5 text-center">
+                <Sparkles className="w-4 h-4 mx-auto text-amber-600" />
+                <p className="text-[10px] font-extrabold mt-1">Care Guide</p>
+                <p className="text-[9px] text-neutral-500">Cuci dingin, tanpa pemutih</p>
+              </div>
             </div>
             <div className="mt-6">
               <div className="flex items-center justify-between mb-2">

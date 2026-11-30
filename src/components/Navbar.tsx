@@ -2,9 +2,10 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ShoppingBag, User, Shield, Menu, X, Heart } from 'lucide-react';
+import { ShoppingBag, User, Shield, Menu, X, Heart, Search } from 'lucide-react';
 import { useCartStore } from '@/store/cartStore';
 import { useWishlistStore } from '@/store/wishlistStore';
+import LiveSearchModal from '@/components/LiveSearchModal';
 
 const NAV_LEFT = [
   { href: '/', label: 'Beranda' },
@@ -18,9 +19,11 @@ const NAV_LEFT = [
 export default function Navbar() {
   const pathname = usePathname();
   const items = useCartStore((s) => s.items);
+  const openCart = useCartStore((s) => s.openCart);
   const wishCount = useWishlistStore((s) => s.items.length);
   const [user, setUser] = useState<{ fullName: string; role: string } | null>(null);
   const [open, setOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [promoBar, setPromoBar] = useState('');
 
   useEffect(() => {
@@ -30,6 +33,17 @@ export default function Navbar() {
       .then((d) => setUser(d.user || null))
       .catch(() => {});
   }, [pathname]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen(true);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const totalQty = items.reduce((a, b) => a + b.qty, 0);
 
@@ -48,7 +62,7 @@ export default function Navbar() {
 
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-neutral-200/80 print:hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-4">
-          {/* Kiri: Menu Hamburger (HP/Tablet) / Navigasi (Desktop) — bebas tabrakan */}
+          {/* Kiri: Menu Hamburger (HP/Tablet) / Navigasi (Desktop) */}
           <div className="flex items-center lg:flex-1 min-w-0">
             <button
               type="button"
@@ -90,8 +104,17 @@ export default function Navbar() {
             </Link>
           </div>
 
-          {/* Kanan: Aksi Belanja & Akun */}
-          <div className="flex items-center justify-end lg:flex-1 gap-1 sm:gap-2 shrink-0">
+          {/* Kanan: Live Search, Owner, Favorit, Akun & Slide-Over Cart */}
+          <div className="flex items-center justify-end lg:flex-1 gap-1 sm:gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Cari Produk"
+              title="Cari Produk (Ctrl+K)"
+              className="p-2 rounded-full hover:bg-neutral-100 transition cursor-pointer text-neutral-700"
+            >
+              <Search className="w-[18px] h-[18px]" />
+            </button>
             {user?.role === 'OWNER' && (
               <Link
                 href="/owner"
@@ -112,11 +135,16 @@ export default function Navbar() {
               <User className="w-[18px] h-[18px]" />
               <span>{user ? user.fullName.split(' ')[0] : 'Masuk'}</span>
             </Link>
-            <Link href="/checkout" className="inline-flex items-center gap-1.5 sm:gap-2 bg-[#181818] hover:bg-neutral-800 text-white px-3 sm:px-3.5 py-2 rounded-full text-xs font-semibold transition whitespace-nowrap">
+            <button
+              type="button"
+              onClick={openCart}
+              aria-label="Buka Keranjang"
+              className="inline-flex items-center gap-1.5 sm:gap-2 bg-[#181818] hover:bg-neutral-800 text-white px-3 sm:px-3.5 py-2 rounded-full text-xs font-semibold transition whitespace-nowrap cursor-pointer"
+            >
               <ShoppingBag className="w-3.5 h-3.5 text-[#F2C811]" />
               <span className="hidden sm:inline">Cart</span>
               <span className="text-[#F2C811] font-bold text-[11px]">{totalQty}</span>
-            </Link>
+            </button>
           </div>
         </div>
 
@@ -150,6 +178,8 @@ export default function Navbar() {
           </div>
         )}
       </header>
+
+      <LiveSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
     </>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import DropCountdownBar from '@/components/DropCountdownBar';
 import {
   ArrowRight,
   CloudRain,
@@ -198,6 +199,8 @@ export default function HomeClient({ initialProducts, initialHero }: { initialPr
           ))}
         </div>
       </section>
+
+      <DropCountdownBar />
 
       {/* Value Props Trust Bar */}
       <section className="bg-white border-b border-neutral-200/70">

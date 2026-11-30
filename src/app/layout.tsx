@@ -5,6 +5,7 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import WhatsAppFloat from '@/components/WhatsAppFloat';
 import MobileBottomNav from '@/components/MobileBottomNav';
+import CartDrawer from '@/components/CartDrawer';
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -56,6 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Navbar />
         <div className="flex-1">{children}</div>
         <Footer />
+        <CartDrawer />
         <WhatsAppFloat />
         <MobileBottomNav />
       </body>
