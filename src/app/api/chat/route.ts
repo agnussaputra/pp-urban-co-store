@@ -95,6 +95,9 @@ function smartFallback(query: string, products: CatalogItem[], vouchers: string[
       return `Untuk budget sekitar ${fmt(maxBudget)}, kamu bisa cek: ${list}. Jangan lupa pakai kode LINKED15 biar makin hemat 15%!`;
     }
   }
+  if (q.includes('kendala') || q.includes('kirim') || q.includes('paket') || q.includes('telat')) {
+    return 'Jika ada kendala pengiriman atau paket belum sampai, kamu bisa cek status resi di halaman Lacak Pesanan (/track) atau langsung klik tombol "Hubungi Admin Langsung via WhatsApp" di bawah dengan menyertakan nomor pesananmu ya!';
+  }
   if (q.includes('promo') || q.includes('diskon') || q.includes('voucher') || q.includes('ongkir')) {
     return `Promo aktif saat ini: ${vouchers.join(', ')}. Selain itu, belanja minimal Rp 400.000 otomatis dapat Gratis Ongkir!`;
   }
@@ -121,6 +124,15 @@ function smartFallback(query: string, products: CatalogItem[], vouchers: string[
   return 'Halo! Saya siap bantu cari jaket, tas, celana, saran ukuran, promo aktif (LINKED15), atau info pesanan P&P Urban Co. Coba tulis kebutuhanmu, misalnya "jaket hujan budget 400rb" atau "tas laptop tahan air".';
 }
 
+export async function GET() {
+  const hasGroq = Boolean((process.env.GROQ_API_KEY || '').trim().length > 10);
+  const hasGemini = Boolean((process.env.GEMINI_API_KEY || '').trim().length > 10);
+  return NextResponse.json({
+    ok: true,
+    providers: { groq: hasGroq, gemini: hasGemini },
+  });
+}
+
 export async function POST(req: Request) {
   try {
     const ip = getClientIp(req);
@@ -140,33 +152,73 @@ export async function POST(req: Request) {
     }
 
     const { products, vouchers } = await loadLiveContext();
-    const apiKey = (process.env.GEMINI_API_KEY || '').trim();
+    const catalogSummary = products
+      .map(
+        (p) =>
+          `- ${p.name} [${p.category}] | Harga: ${fmt(p.price)} | Stok: ${p.stock} | Ukuran: ${p.sizes_json.join('/')} | Fitur: ${p.specs_json.join(', ')}`
+      )
+      .join('\n');
 
-    if (apiKey.length > 10) {
-      const catalogSummary = products
-        .map(
-          (p) =>
-            `- ${p.name} [${p.category}] | Harga: ${fmt(p.price)} | Stok: ${p.stock} | Ukuran: ${p.sizes_json.join('/')} | Fitur: ${p.specs_json.join(', ')}`
-        )
-        .join('\n');
-
-      const systemPrompt = `Kamu adalah "P&P Trail Assistant", asisten belanja AI resmi yang ramah, santai, cerdas, dan membantu untuk toko online fesyen urban outdoor **P&P Urban Co.** (Linked In Style, berlokasi di Depok, Jawa Barat).
+    const systemPrompt = `Kamu adalah "P&P Trail AI Assistant", asisten belanja AI resmi yang ramah, santai, cerdas, dan membantu untuk toko online fesyen urban outdoor **P&P Urban Co.** (Linked In Style, berlokasi di Depok, Jawa Barat).
 
 ATURAN PENTING:
-1. Jawab dalam Bahasa Indonesia yang ramah, natural, singkat (maksimal 3-4 kalimat per balasan), dan langsung membantu pembeli.
-2. Selalu rekomendasikan HANYA produk asli dari katalog di bawah ini beserta harganya yang akurat. Jangan pernah mengarang produk yang tidak ada.
-3. Jika pembeli menyebutkan tinggi & berat badan, bantu hitung saran ukuran (S/M/L/XL) dan sebutkan juga fitur /outfit-builder.
+1. Jawab dalam Bahasa Indonesia yang ramah, natural, singkat (maksimal 3-4 kalimat per balasan), dan langsung menjawab pertanyaan pembeli secara interaktif.
+2. Selalu rekomendasikan HANYA produk asli dari katalog di bawah ini beserta harganya yang akurat. Jangan mengarang produk yang tidak ada.
+3. Jika pembeli menyebutkan tinggi & berat badan, bantu hitung saran ukuran (S/M/L/XL) dan sarankan juga /outfit-builder.
 4. Informasi toko resmi:
    - Voucher aktif: ${vouchers.join(', ')}
    - Gratis Ongkir: otomatis untuk belanja minimal Rp 400.000 (estimasi ongkir otomatis per wilayah di /checkout).
    - Pembayaran: QRIS, Transfer Bank, dan COD / Click & Collect.
-   - Pelacakan & Invoice: di /track dan /invoice/[nomor-pesanan].
+   - Pelacakan, Kendala Pengiriman & Invoice: cek di /track dan /invoice/[nomor-pesanan], atau hubungi Admin via tombol WhatsApp jika butuh bantuan langsung.
    - Garansi: Lifetime Warranty (/lifetime-warranty) untuk Outerwear & Bags (gratis reparasi 14-21 hari kerja, atau voucher 35% jika tidak bisa diperbaiki).
    - Corporate B2B: di /corporate, MOQ mulai 24 pcs (diskon 10%-25%, bisa custom bordir logo).
 
 KATALOG PRODUK LIVE SAAT INI:
 ${catalogSummary}`;
 
+    // 1. Primary: Groq Free AI (ultra-fast <0.5s, zero Cloud Console friction)
+    const groqKey = (process.env.GROQ_API_KEY || '').trim();
+    if (groqKey.length > 10) {
+      try {
+        const gqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${groqKey}`,
+          },
+          body: JSON.stringify({
+            model: 'llama-3.3-70b-versatile',
+            temperature: 0.7,
+            max_tokens: 360,
+            messages: [
+              { role: 'system', content: systemPrompt },
+              ...history.map((h) => ({
+                role: h.role === 'user' ? 'user' : 'assistant',
+                content: h.text,
+              })),
+              { role: 'user', content: message },
+            ],
+          }),
+        });
+        if (gqRes.ok) {
+          const gqData = await gqRes.json();
+          const reply = gqData?.choices?.[0]?.message?.content?.trim();
+          if (reply) {
+            return NextResponse.json({
+              reply,
+              mode: 'groq',
+              suggestedProducts: pickSuggestedProducts(reply, message, products),
+            });
+          }
+        }
+      } catch {
+        // continue to Gemini or smart fallback
+      }
+    }
+
+    // 2. Secondary: Google Gemini API
+    const geminiKey = (process.env.GEMINI_API_KEY || '').trim();
+    if (geminiKey.length > 10) {
       const contents = [
         ...history.map((h) => ({
           role: h.role === 'user' ? 'user' : 'model',
@@ -183,7 +235,7 @@ ${catalogSummary}`;
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
-                'x-goog-api-key': apiKey,
+                'x-goog-api-key': geminiKey,
               },
               body: JSON.stringify({
                 system_instruction: { parts: [{ text: systemPrompt }] },
@@ -204,7 +256,7 @@ ${catalogSummary}`;
             }
           }
         } catch {
-          // try next model or fallback
+          // try next model
         }
       }
     }

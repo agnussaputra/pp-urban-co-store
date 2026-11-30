@@ -31,7 +31,7 @@ export default function TrailAssistant() {
   const [waAdmin, setWaAdmin] = useState('6281234567890');
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const [aiMode, setAiMode] = useState<'gemini' | 'smart-fallback' | null>(null);
+  const [aiMode, setAiMode] = useState<'groq' | 'gemini' | 'smart-fallback' | null>(null);
   const [msgs, setMsgs] = useState<Msg[]>([
     {
       role: 'bot',
@@ -101,7 +101,7 @@ export default function TrailAssistant() {
               <div>
                 <p className="text-xs font-extrabold leading-tight">P&amp;P Trail AI Assistant</p>
                 <p className="text-[10px] text-emerald-400 font-semibold">
-                  ● {aiMode === 'gemini' ? 'Powered by Gemini AI' : 'Online 24 Jam'}
+                  ● {aiMode === 'groq' || aiMode === 'gemini' ? 'Powered by Live AI' : 'Online 24 Jam'}
                 </p>
               </div>
             </div>
