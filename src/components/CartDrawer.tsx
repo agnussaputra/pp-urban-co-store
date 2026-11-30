@@ -137,8 +137,9 @@ export default function CartDrawer() {
                     <div className="inline-flex items-center gap-1 border border-neutral-200 rounded-full px-1 py-0.5">
                       <button
                         type="button"
+                        disabled={item.qty <= 1}
                         onClick={() => updateQty(item.productId, item.size, -1)}
-                        className="w-6 h-6 rounded-full hover:bg-neutral-100 flex items-center justify-center cursor-pointer"
+                        className="w-6 h-6 rounded-full hover:bg-neutral-100 disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer"
                         aria-label="Kurangi"
                       >
                         <Minus className="w-3 h-3" />

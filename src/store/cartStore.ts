@@ -43,9 +43,11 @@ export const useCartStore = create<CartStore>()(
         }),
       updateQty: (productId, size, delta) =>
         set((s) => ({
-          items: s.items
-            .map((i) => (i.productId === productId && i.size === size ? { ...i, qty: i.qty + delta } : i))
-            .filter((i) => i.qty > 0),
+          items: s.items.map((i) =>
+            i.productId === productId && i.size === size
+              ? { ...i, qty: Math.max(1, i.qty + delta) }
+              : i
+          ),
         })),
       removeItem: (productId, size) =>
         set((s) => ({ items: s.items.filter((i) => !(i.productId === productId && i.size === size)) })),

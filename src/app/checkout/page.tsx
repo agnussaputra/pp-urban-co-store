@@ -174,20 +174,20 @@ export default function CheckoutPage() {
           <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">PESANAN BERHASIL DIBUAT</span>
           <h1 className="text-2xl font-extrabold">Selesaikan Pembayaran</h1>
 
-          <div className="p-4 rounded-2xl bg-[#FEF9DB] space-y-1">
+          <div className="p-4 rounded-2xl bg-[#FEF9DB] space-y-1.5">
             <p className="text-[11px] font-bold uppercase text-neutral-600">Nomor Pesanan</p>
-            <p className="font-mono text-lg font-black">{createdOrder.order_number}</p>
-            <div className="flex items-center justify-center gap-2 pt-1">
-              <p className="text-sm font-extrabold">Total: {fmt(Number(createdOrder.grand_total))}</p>
+            <div className="flex items-center justify-center gap-2 flex-wrap">
+              <p className="font-mono text-lg font-black">{createdOrder.order_number}</p>
               <button
                 type="button"
-                onClick={() => copyText('total', String(Math.round(Number(createdOrder.grand_total))))}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border text-[11px] font-bold cursor-pointer"
+                onClick={() => copyText('order', createdOrder.order_number)}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#181818] text-[#F2C811] text-[11px] font-bold cursor-pointer"
               >
-                {copied === 'total' ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
-                {copied === 'total' ? 'Disalin' : 'Salin Nominal'}
+                {copied === 'order' ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                {copied === 'order' ? 'No. Pesanan Disalin' : 'Salin No. Pesanan'}
               </button>
             </div>
+            <p className="text-sm font-extrabold pt-0.5">Total Pembayaran: {fmt(Number(createdOrder.grand_total))}</p>
           </div>
 
           {createdOrder.midtrans_redirect_url ? (
@@ -420,7 +420,7 @@ export default function CheckoutPage() {
                       Size {i.size} · {fmt(i.price)}
                     </p>
                     <div className="flex items-center gap-2 mt-1.5">
-                      <button type="button" onClick={() => updateQty(i.productId, i.size, -1)} className="w-6 h-6 rounded border bg-white text-xs font-bold cursor-pointer">
+                      <button type="button" disabled={i.qty <= 1} onClick={() => updateQty(i.productId, i.size, -1)} className="w-6 h-6 rounded border bg-white text-xs font-bold cursor-pointer">
                         -
                       </button>
                       <span className="text-xs font-bold">{i.qty}</span>

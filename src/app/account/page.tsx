@@ -2,19 +2,27 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Package, Heart, KeyRound, Award, FileText, MapPin, Trash2 } from 'lucide-react';
+import { Package, Heart, Settings, Award, FileText, MapPin, Trash2, UserCheck, KeyRound, CheckCircle2 } from 'lucide-react';
 import { useWishlistStore } from '@/store/wishlistStore';
 
 export default function AccountPage() {
   const router = useRouter();
-  const [tab, setTab] = useState<'orders' | 'addresses' | 'wishlist' | 'security'>('orders');
+  const [tab, setTab] = useState<'orders' | 'addresses' | 'settings' | 'wishlist'>('orders');
   const [addresses, setAddresses] = useState<Array<{ id: string; label: string; recipient_name: string; phone: string; full_address: string; is_primary: boolean }>>([]);
   const [aLabel, setALabel] = useState('Rumah');
   const [aName, setAName] = useState('');
   const [aPhone, setAPhone] = useState('');
   const [aFull, setAFull] = useState('');
   const [aMsg, setAMsg] = useState('');
-  const [user, setUser] = useState<{ fullName: string; email: string; role: string } | null>(null);
+
+  const [user, setUser] = useState<{ fullName: string; email: string; phone?: string; role: string } | null>(null);
+  const [pName, setPName] = useState('');
+  const [pEmail, setPEmail] = useState('');
+  const [pPhone, setPPhone] = useState('');
+  const [pSaving, setPSaving] = useState(false);
+  const [pMsg, setPMsg] = useState('');
+  const [pErr, setPErr] = useState('');
+
   const [orders, setOrders] = useState<Array<{ id: string; order_number: string; grand_total: number; order_status: string; payment_status: string; tracking_number?: string }>>([]);
   const wishItems = useWishlistStore((s) => s.items);
   const [curPass, setCurPass] = useState('');
@@ -22,26 +30,58 @@ export default function AccountPage() {
   const [msg, setMsg] = useState('');
 
   useEffect(() => {
-    fetch('/api/auth/me')
-      .then((r) => r.json())
+    fetch('/api/auth/profile', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
-        if (!d.user) router.push('/login');
-        else {
-          setUser(d.user);
-          setAName(d.user.fullName || '');
-          fetch('/api/orders')
-            .then((r) => r.json())
-            .then((o) => setOrders(o.orders || []));
-          fetch('/api/addresses')
-            .then((r) => r.json())
-            .then((a) => setAddresses(a.addresses || []));
+        if (!d?.profile) {
+          router.push('/login');
+          return;
         }
-      });
+        const prof = d.profile;
+        setUser(prof);
+        setPName(prof.fullName || '');
+        setPEmail(prof.email || '');
+        setPPhone(prof.phone || '');
+        setAName(prof.fullName || '');
+        setAPhone(prof.phone || '');
+        fetch('/api/orders')
+          .then((r) => r.json())
+          .then((o) => setOrders(o.orders || []));
+        fetch('/api/addresses')
+          .then((r) => r.json())
+          .then((a) => setAddresses(a.addresses || []));
+      })
+      .catch(() => router.push('/login'));
   }, [router]);
 
   const logout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' });
     window.location.href = '/';
+  };
+
+  const saveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPSaving(true);
+    setPMsg('');
+    setPErr('');
+    try {
+      const res = await fetch('/api/auth/profile', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fullName: pName, email: pEmail, phone: pPhone }),
+      });
+      const d = await res.json();
+      if (!res.ok) {
+        setPErr(d.error || 'Gagal memperbarui profil.');
+      } else {
+        setUser(d.profile);
+        setPMsg('Profil berhasil diperbarui!');
+      }
+    } catch {
+      setPErr('Terjadi gangguan koneksi.');
+    } finally {
+      setPSaving(false);
+    }
   };
 
   const changePassword = async (e: React.FormEvent) => {
@@ -63,7 +103,6 @@ export default function AccountPage() {
 
   if (!user) return <div className="p-16 text-center text-sm text-neutral-500">Memuat akun...</div>;
 
-  // Calculate P&P Trail Club Loyalty Points (1 point per Rp 1.000 spent)
   const totalSpent = orders.reduce((a, b) => a + Number(b.grand_total || 0), 0);
   const points = Math.floor(totalSpent / 1000);
   const tier = points >= 3000 ? 'SUMMIT VIP' : points >= 1000 ? 'TRAILBLAZER' : 'EXPLORER';
@@ -79,9 +118,16 @@ export default function AccountPage() {
             <div>
               <span className="px-3 py-1 rounded-full bg-[#F2C811] text-black text-[10px] font-extrabold uppercase">{user.role}</span>
               <h1 className="font-serif text-2xl sm:text-3xl font-semibold mt-2">Halo, {user.fullName}</h1>
-              <p className="text-xs text-neutral-400">{user.email}</p>
+              <p className="text-xs text-neutral-400">{user.email}{user.phone ? ` · ${user.phone}` : ''}</p>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setTab('settings')}
+                className="px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Settings className="w-3.5 h-3.5 text-[#F2C811]" /> Pengaturan Akun
+              </button>
               {user.role === 'OWNER' && (
                 <Link href="/owner" className="px-4 py-2 rounded-full bg-[#F2C811] text-black text-xs font-extrabold">
                   Owner Panel
@@ -113,19 +159,20 @@ export default function AccountPage() {
         </div>
       </div>
 
+      {/* Menu Navigasi Halaman User */}
       <div className="flex flex-wrap gap-2">
         {[
           { k: 'orders', label: `Pesanan Saya (${orders.length})`, icon: <Package className="w-4 h-4" /> },
           { k: 'addresses', label: `Buku Alamat (${addresses.length})`, icon: <MapPin className="w-4 h-4" /> },
+          { k: 'settings', label: 'Pengaturan & Profil', icon: <Settings className="w-4 h-4" /> },
           { k: 'wishlist', label: `Favorit (${wishItems.length})`, icon: <Heart className="w-4 h-4" /> },
-          { k: 'security', label: 'Ganti Kata Sandi', icon: <KeyRound className="w-4 h-4" /> },
         ].map((t) => (
           <button
             key={t.k}
             type="button"
-            onClick={() => setTab(t.k as 'orders' | 'addresses' | 'wishlist' | 'security')}
+            onClick={() => setTab(t.k as 'orders' | 'addresses' | 'settings' | 'wishlist')}
             className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-extrabold cursor-pointer ${
-              tab === t.k ? 'bg-[#181818] text-[#F2C811]' : 'bg-white border'
+              tab === t.k ? 'bg-[#181818] text-[#F2C811]' : 'bg-white border hover:bg-neutral-50'
             }`}
           >
             {t.icon}
@@ -170,7 +217,6 @@ export default function AccountPage() {
           )}
         </div>
       )}
-
 
       {tab === 'addresses' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -258,46 +304,81 @@ export default function AccountPage() {
         </div>
       )}
 
+      {tab === 'settings' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Edit Data Diri Pelanggan */}
+          <form onSubmit={saveProfile} className="lg:col-span-7 rounded-3xl bg-white border p-6 space-y-4">
+            <div className="flex items-center gap-2">
+              <UserCheck className="w-5 h-5 text-[#181818]" />
+              <h2 className="font-extrabold text-lg">Pengaturan Data Diri</h2>
+            </div>
+            <p className="text-xs text-neutral-500">
+              Ubah nama lengkap, alamat email, dan nomor WhatsApp aktif akunmu. Untuk alamat pengiriman, kelola pada tab{' '}
+              <button type="button" onClick={() => setTab('addresses')} className="underline font-bold text-black cursor-pointer">
+                Buku Alamat
+              </button>.
+            </p>
+            {pMsg && (
+              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 shrink-0" /> {pMsg}
+              </div>
+            )}
+            {pErr && <div className="p-3 rounded-xl bg-red-50 text-red-700 text-xs font-bold">{pErr}</div>}
+
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-bold mb-1">Nama Lengkap</label>
+                <input required value={pName} onChange={(e) => setPName(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">Email Akun</label>
+                <input required type="email" value={pEmail} onChange={(e) => setPEmail(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">Nomor WhatsApp</label>
+                <input placeholder="0812xxxxxxxx" value={pPhone} onChange={(e) => setPPhone(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+              </div>
+            </div>
+            <button disabled={pSaving} type="submit" className="px-6 py-3 rounded-full bg-[#181818] text-[#F2C811] text-xs font-extrabold uppercase cursor-pointer disabled:opacity-50">
+              {pSaving ? 'Menyimpan...' : 'Simpan Perubahan Profil'}
+            </button>
+          </form>
+
+          {/* Ubah Kata Sandi */}
+          <form onSubmit={changePassword} className="lg:col-span-5 rounded-3xl bg-white border p-6 space-y-4 h-fit">
+            <div className="flex items-center gap-2">
+              <KeyRound className="w-5 h-5 text-[#181818]" />
+              <h2 className="font-extrabold text-lg">Keamanan &amp; Kata Sandi</h2>
+            </div>
+            {msg && <p className="text-xs font-bold text-emerald-700 bg-emerald-50 p-3 rounded-xl">{msg}</p>}
+            <input required type="password" placeholder="Kata sandi saat ini" value={curPass} onChange={(e) => setCurPass(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+            <input required type="password" minLength={6} placeholder="Kata sandi baru (minimal 6 karakter)" value={newPass} onChange={(e) => setNewPass(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+            <button type="submit" className="w-full py-3 rounded-full bg-[#181818] text-[#F2C811] text-xs font-extrabold uppercase cursor-pointer">
+              Perbarui Kata Sandi
+            </button>
+          </form>
+        </div>
+      )}
+
       {tab === 'wishlist' && (
-        <div className="rounded-3xl bg-white border p-6 space-y-4">
-          <div className="flex justify-between items-center">
-            <h2 className="font-extrabold text-lg">Produk Favorit Tersimpan</h2>
-            <Link href="/wishlist" className="text-xs font-bold underline">Buka Halaman Favorit →</Link>
-          </div>
+        <div className="rounded-3xl bg-white border p-6">
+          <h2 className="font-extrabold text-lg mb-4">Produk Favorit Saya</h2>
           {!wishItems.length ? (
-            <p className="text-xs text-neutral-500">Belum ada produk favorit tersimpan.</p>
+            <p className="text-sm text-neutral-500">Belum ada produk favorit.</p>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               {wishItems.map((w) => (
-                <Link key={w.productId} href={`/products/${w.slug}`} className="p-3 rounded-2xl border flex gap-3 items-center hover:bg-neutral-50">
-                  <img src={w.imageUrl} alt={w.name} className="w-14 h-16 object-cover rounded-xl" />
-                  <div>
-                    <p className="font-bold text-xs">{w.name}</p>
-                    <p className="text-xs font-extrabold text-emerald-700 mt-0.5">Rp {Math.round(w.price).toLocaleString('id-ID')}</p>
+                <Link key={w.productId} href={`/products/${w.slug}`} className="p-3 rounded-2xl border flex items-center gap-3 hover:shadow-md transition">
+                  <img src={w.imageUrl} alt={w.name} className="w-16 h-16 rounded-xl object-cover bg-neutral-100" />
+                  <div className="min-w-0">
+                    <p className="font-bold text-xs truncate">{w.name}</p>
+                    <p className="text-xs font-extrabold text-emerald-700 mt-1">Rp {Math.round(Number(w.price)).toLocaleString('id-ID')}</p>
                   </div>
                 </Link>
               ))}
             </div>
           )}
         </div>
-      )}
-
-      {tab === 'security' && (
-        <form onSubmit={changePassword} className="rounded-3xl bg-white border p-6 max-w-md space-y-4">
-          <h2 className="font-extrabold text-lg">Ganti Kata Sandi</h2>
-          {msg && <p className="text-xs font-bold text-emerald-700">{msg}</p>}
-          <div>
-            <label className="block text-xs font-bold mb-1">Kata Sandi Saat Ini</label>
-            <input required type="password" value={curPass} onChange={(e) => setCurPass(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
-          </div>
-          <div>
-            <label className="block text-xs font-bold mb-1">Kata Sandi Baru (min. 6 karakter)</label>
-            <input required minLength={6} type="password" value={newPass} onChange={(e) => setNewPass(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
-          </div>
-          <button type="submit" className="w-full py-3 rounded-full bg-[#181818] text-[#F2C811] text-xs font-extrabold uppercase cursor-pointer">
-            Simpan Kata Sandi Baru
-          </button>
-        </form>
       )}
     </main>
   );
