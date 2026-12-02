@@ -33,9 +33,9 @@ export async function ensureSchemaAndSeed(force = false) {
   if (!force) {
     try {
       const { rows } = await pool.query(
-        "SELECT to_regclass('public.user_addresses') AS ua, to_regclass('public.vouchers') AS vc, to_regclass('public.orders') AS ord"
+        "SELECT to_regclass('public.user_addresses') AS ua, to_regclass('public.vouchers') AS vc, to_regclass('public.email_otps') AS otp"
       );
-      if (rows[0]?.ua && rows[0]?.vc && rows[0]?.ord) {
+      if (rows[0]?.ua && rows[0]?.vc && rows[0]?.otp) {
         global.__ppInitialized = true;
         return { mode: 'postgresql', message: 'Database sudah siap (fast-check).' };
       }
@@ -102,6 +102,17 @@ export async function ensureSchemaAndSeed(force = false) {
     );
 
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_proof_url TEXT;
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified BOOLEAN NOT NULL DEFAULT FALSE;
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS is_blocked BOOLEAN NOT NULL DEFAULT FALSE;
+
+    CREATE TABLE IF NOT EXISTS email_otps (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      email VARCHAR(191) NOT NULL,
+      purpose VARCHAR(30) NOT NULL,
+      code_hash TEXT NOT NULL,
+      expires_at TIMESTAMPTZ NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
 
     CREATE TABLE IF NOT EXISTS warranty_claims (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

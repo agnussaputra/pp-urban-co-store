@@ -18,6 +18,7 @@ export async function GET() {
         claims: [],
         rfqs: [],
         vouchers: [],
+        users: [],
         settings: {},
       });
     }
@@ -31,6 +32,15 @@ export async function GET() {
         pool.query('SELECT * FROM corporate_rfqs ORDER BY created_at DESC'),
         pool.query('SELECT key, value FROM store_settings'),
         pool.query('SELECT * FROM vouchers ORDER BY created_at DESC'),
+        pool.query(`
+          SELECT u.id, u.full_name, u.email, u.phone, u.role,
+                 COALESCE(u.email_verified, FALSE) AS email_verified,
+                 COALESCE(u.is_blocked, FALSE) AS is_blocked,
+                 u.created_at,
+                 (SELECT COUNT(*)::int FROM orders o WHERE o.user_id = u.id OR LOWER(o.customer_email) = LOWER(u.email)) AS order_count
+          FROM users u
+          ORDER BY u.created_at DESC
+        `),
       ]);
 
     let results;
@@ -41,7 +51,7 @@ export async function GET() {
       results = await runQueries();
     }
 
-    const [pr, or, wr, br, sr, vr] = results;
+    const [pr, or, wr, br, sr, vr, ur] = results;
     const settings: Record<string, string> = {};
     for (const r of sr.rows) {
       settings[String(r.key)] = String(r.value || '');
@@ -54,6 +64,7 @@ export async function GET() {
       claims: wr.rows,
       rfqs: br.rows,
       vouchers: vr.rows,
+      users: ur.rows,
       settings,
     });
   } catch (err) {

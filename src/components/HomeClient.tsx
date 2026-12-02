@@ -348,7 +348,7 @@ export default function HomeClient({ initialProducts, initialHero }: { initialPr
         {/* Smart Size & Outfit Builder Spotlight */}
         <div className="mt-12 rounded-3xl bg-gradient-to-r from-[#181818] via-[#222222] to-[#181818] text-white p-8 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-xl">
-            <span className="inline-block px-3 py-1 rounded-full bg-[#F2C811] text-black text-[10px] font-extrabold uppercase tracking-widest">FITUR PINTAR P&amp;P</span>
+            <span className="inline-block px-3 py-1 rounded-full bg-[#F2C811] text-black text-[10px] font-extrabold uppercase tracking-widest">FITUR PINTAR PNP</span>
             <h3 className="font-serif text-2xl sm:text-3xl font-semibold">Asisten Pilih Ukuran &amp; Paket Outfit</h3>
             <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
               Masukkan tinggi &amp; berat badanmu—sistem otomatis menentukan ukuran paling pas (S–XL) dan menyusun 1 set outfit siap pakai sesuai aktivitasmu.

@@ -18,9 +18,12 @@ import {
   Printer,
   Copy,
   Ticket,
+  Users,
+  Ban,
+  CheckCircle2,
 } from 'lucide-react';
 
-type Tab = 'overview' | 'products' | 'orders' | 'vouchers' | 'warranty' | 'b2b' | 'settings';
+type Tab = 'overview' | 'products' | 'orders' | 'users' | 'vouchers' | 'warranty' | 'b2b' | 'settings';
 const fmt = (n: number) => 'Rp ' + Math.round(Number(n)).toLocaleString('id-ID');
 
 interface ProductItem {
@@ -62,6 +65,7 @@ export default function OwnerPanelPage() {
   const [vCode, setVCode] = useState('');
   const [vPct, setVPct] = useState('15');
   const [vMin, setVMin] = useState('0');
+  const [customers, setCustomers] = useState<Array<{ id: string; full_name: string; email: string; phone?: string; role: string; email_verified: boolean; is_blocked: boolean; order_count: number; created_at?: string }>>([]);
   const [rfqs, setRfqs] = useState<Array<{ id: string; rfq_number: string; company_name: string; product_name?: string; qty: number; total_estimate: number; status: string }>>([]);
   const [toast, setToast] = useState('');
 
@@ -105,6 +109,7 @@ export default function OwnerPanelPage() {
     claims?: Array<{ id: string; claim_number: string; customer_name: string; product_name: string; damage_type: string; status: string; voucher_code?: string }>;
     rfqs?: Array<{ id: string; rfq_number: string; company_name: string; product_name?: string; qty: number; total_estimate: number; status: string }>;
     vouchers?: Array<{ id: string; code: string; discount_pct: number; min_order: number; is_active: boolean }>;
+    users?: Array<{ id: string; full_name: string; email: string; phone?: string; role: string; email_verified: boolean; is_blocked: boolean; order_count: number; created_at?: string }>;
     settings?: Record<string, string>;
   }) => {
     setProducts(d.products || []);
@@ -112,6 +117,7 @@ export default function OwnerPanelPage() {
     setClaims(d.claims || []);
     setRfqs(d.rfqs || []);
     setVouchers(d.vouchers || []);
+    if (Array.isArray(d.users)) setCustomers(d.users);
     if (d.settings) {
       setBankName(d.settings.bank_name || 'BCA');
       setBankAccount(d.settings.bank_account || '');
@@ -365,6 +371,7 @@ export default function OwnerPanelPage() {
           { k: 'overview', label: 'Executive BI & Laporan', icon: <LayoutDashboard className="w-4 h-4" /> },
           { k: 'products', label: `Produk (${products.length})`, icon: <Package className="w-4 h-4" /> },
           { k: 'orders', label: `Pesanan (${orders.length})`, icon: <ShoppingCart className="w-4 h-4" /> },
+          { k: 'users', label: `Pelanggan (${customers.length})`, icon: <Users className="w-4 h-4" /> },
           { k: 'vouchers', label: `Voucher (${vouchers.length})`, icon: <Ticket className="w-4 h-4" /> },
           { k: 'warranty', label: `Warranty (${claims.length})`, icon: <ShieldCheck className="w-4 h-4" /> },
           { k: 'b2b', label: `Corporate B2B (${rfqs.length})`, icon: <Building2 className="w-4 h-4" /> },
@@ -568,6 +575,94 @@ export default function OwnerPanelPage() {
           </div>
         )}
 
+
+        {tab === 'users' && (
+          <div className="rounded-3xl bg-white border p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-extrabold text-lg">Monitoring Akun Pelanggan</h2>
+                <p className="text-xs text-neutral-500">Pantau akun terdaftar, status verifikasi OTP email, dan blokir akun mencurigakan.</p>
+              </div>
+              <span className="px-3 py-1 rounded-full bg-neutral-100 text-xs font-bold">{customers.length} Akun</span>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs text-left">
+                <thead className="bg-neutral-50 text-neutral-500 uppercase text-[10px]">
+                  <tr>
+                    <th className="p-3">Nama &amp; Email</th>
+                    <th className="p-3">WhatsApp</th>
+                    <th className="p-3">Status</th>
+                    <th className="p-3 text-center">Order</th>
+                    <th className="p-3 text-right">Aksi Keamanan</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y">
+                  {customers.map((u) => (
+                    <tr key={u.id} className={u.is_blocked ? 'bg-red-50/50' : ''}>
+                      <td className="p-3">
+                        <p className="font-bold text-sm">{u.full_name} {u.role === 'OWNER' && <span className="ml-1 px-1.5 py-0.5 rounded bg-[#181818] text-[#F2C811] text-[9px]">OWNER</span>}</p>
+                        <p className="text-neutral-500">{u.email}</p>
+                      </td>
+                      <td className="p-3 font-mono">{u.phone || '-'}</td>
+                      <td className="p-3 space-x-1">
+                        {u.email_verified ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
+                            <CheckCircle2 className="w-3 h-3" /> Terverifikasi
+                          </span>
+                        ) : (
+                          <span className="inline-flex px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Belum OTP</span>
+                        )}
+                        {u.is_blocked && (
+                          <span className="inline-flex px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold">DIBLOKIR</span>
+                        )}
+                      </td>
+                      <td className="p-3 text-center font-bold">{u.order_count}</td>
+                      <td className="p-3 text-right">
+                        {u.role !== 'OWNER' ? (
+                          <div className="inline-flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                const next = !u.is_blocked;
+                                setCustomers((prev) => prev.map((x) => (x.id === u.id ? { ...x, is_blocked: next } : x)));
+                                await fetch('/api/owner/users', {
+                                  method: 'PATCH',
+                                  headers: { 'Content-Type': 'application/json' },
+                                  body: JSON.stringify({ id: u.id, is_blocked: next }),
+                                });
+                                notify(next ? `Akun ${u.full_name} diblokir` : `Blokir ${u.full_name} dibuka`);
+                              }}
+                              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer ${
+                                u.is_blocked ? 'bg-emerald-600 text-white' : 'bg-amber-100 text-amber-900 hover:bg-amber-200'
+                              }`}
+                            >
+                              <Ban className="w-3 h-3" /> {u.is_blocked ? 'Buka Blokir' : 'Blokir'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                if (!confirm(`Hapus permanen akun ${u.full_name}?`)) return;
+                                setCustomers((prev) => prev.filter((x) => x.id !== u.id));
+                                await fetch(`/api/owner/users?id=${u.id}`, { method: 'DELETE' });
+                                notify(`Akun ${u.full_name} dihapus`);
+                              }}
+                              className="p-1.5 rounded-lg text-neutral-400 hover:text-red-600 hover:bg-red-50 cursor-pointer"
+                              title="Hapus akun"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="text-[10px] text-neutral-400 font-semibold">Dilindungi</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
 
         {tab === 'vouchers' && (
           <div className="space-y-6">
