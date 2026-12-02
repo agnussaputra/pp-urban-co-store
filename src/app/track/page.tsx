@@ -133,7 +133,7 @@ export default function TrackPage() {
             {result.payment_status === 'unpaid' && (
               <div className="p-5 rounded-2xl bg-white border space-y-3 text-center">
                 <p className="text-xs font-extrabold">Belum melakukan pembayaran? Scan QRIS di bawah ini:</p>
-                <img src={qrisImg} alt="QRIS P&P Urban Co." className="w-52 mx-auto rounded-xl border p-2" />
+                <img src={qrisImg} alt="QRIS PNP Urban Co." className="w-52 mx-auto rounded-xl border p-2" />
                 {proofSent ? (
                   <p className="text-xs text-emerald-700 font-bold flex items-center justify-center gap-1.5">
                     <CheckCircle2 className="w-4 h-4" /> Bukti bayar terkirim! Menunggu verifikasi Owner.

@@ -14,7 +14,7 @@ export default function WhatsAppFloat() {
       .catch(() => {});
   }, []);
 
-  const text = encodeURIComponent('Halo Admin P&P Urban Co., saya ingin tanya mengenai produk / pesanan.');
+  const text = encodeURIComponent('Halo Admin PNP Urban Co., saya ingin tanya mengenai produk / pesanan.');
 
   return (
     <a

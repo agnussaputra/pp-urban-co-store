@@ -6,10 +6,10 @@ export default function AboutPage() {
   return (
     <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
       <section className="rounded-3xl bg-[#141414] text-white p-8 sm:p-12 space-y-4">
-        <span className="px-3 py-1 rounded-full bg-[#F2C811] text-black text-[11px] font-extrabold uppercase tracking-wider">TENTANG P&amp;P URBAN CO.</span>
+        <span className="px-3 py-1 rounded-full bg-[#F2C811] text-black text-[11px] font-extrabold uppercase tracking-wider">TENTANG PNP URBAN CO.</span>
         <h1 className="text-3xl sm:text-5xl font-black tracking-tight">LINKED IN STYLE.<br />DARI JALANAN KOTA KE JALUR ALAM.</h1>
         <p className="text-sm text-neutral-300 leading-relaxed max-w-2xl">
-          P&amp;P Urban Co. lahir untuk menjembatani gaya streetwear urban harian dengan ketangguhan perlengkapan outdoor. Setiap jahitan jaket tahan air, tas Cordura 1000D, hingga apparel utilitas dirancang agar awet dipakai bertahun-tahun dan didukung layanan purna jual Lifetime Warranty.
+          PNP Urban Co. lahir untuk menjembatani gaya streetwear urban harian dengan ketangguhan perlengkapan outdoor. Setiap jahitan jaket tahan air, tas Cordura 1000D, hingga apparel utilitas dirancang agar awet dipakai bertahun-tahun dan didukung layanan purna jual Lifetime Warranty.
         </p>
       </section>
 

@@ -266,7 +266,7 @@ export default function ProductDetailPage() {
                 type="button"
                 onClick={() => {
                   const url = typeof window !== 'undefined' ? window.location.href : '';
-                  const text = encodeURIComponent(`Cek ${product.name} (${fmt(product.price)}) di P&P Urban Co.: ${url}`);
+                  const text = encodeURIComponent(`Cek ${product.name} (${fmt(product.price)}) di PNP Urban Co.: ${url}`);
                   window.open(`https://wa.me/?text=${text}`, '_blank');
                 }}
                 className="flex-1 py-2.5 rounded-full border bg-white hover:bg-neutral-50 text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"

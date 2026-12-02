@@ -13,7 +13,7 @@ export default function NotFound() {
           <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-neutral-400">ERROR 404</p>
           <h1 className="font-serif text-3xl font-semibold text-[#181818]">Halaman Tidak Ditemukan</h1>
           <p className="text-xs sm:text-sm text-neutral-500 leading-relaxed">
-            Jalur yang kamu tuju mungkin sudah dipindahkan atau alamat URL kurang tepat. Yuk kembali menjelajahi koleksi P&amp;P Urban Co.
+            Jalur yang kamu tuju mungkin sudah dipindahkan atau alamat URL kurang tepat. Yuk kembali menjelajahi koleksi PNP Urban Co.
           </p>
         </div>
         <div className="flex flex-col sm:flex-row gap-2.5 justify-center pt-2">

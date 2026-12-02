@@ -111,11 +111,11 @@ export default function Navbar() {
             <Link href="/" className="inline-flex items-center gap-2 group">
               <img
                 src="/images/logo-icon-transparent.png"
-                alt="P&P"
+                alt="PNP"
                 className="h-5 sm:h-7 w-auto object-contain shrink-0"
               />
               <span className="font-serif text-[17px] sm:text-[22px] font-semibold tracking-tight text-[#181818] whitespace-nowrap">
-                P&amp;P Urban Co.
+                PNP Urban Co.
               </span>
             </Link>
           </div>

@@ -108,7 +108,7 @@ function smartFallback(query: string, products: CatalogItem[], vouchers: string[
     return 'Kamu bisa cek status pesanan, nomor resi, dan cetak Invoice resmi di halaman Lacak Pesanan (/track) menggunakan nomor order PP-YYYYMMDD-XXXX.';
   }
   if (q.includes('garansi') || q.includes('warranty') || q.includes('rusak')) {
-    return 'Produk Outerwear & Bags P&P Urban Co. dilindungi Lifetime Warranty (gratis reparasi jahitan/ritsleting 14–21 hari kerja, atau voucher kompensasi 35%).';
+    return 'Produk Outerwear & Bags PNP Urban Co. dilindungi Lifetime Warranty (gratis reparasi jahitan/ritsleting 14–21 hari kerja, atau voucher kompensasi 35%).';
   }
   if (q.includes('b2b') || q.includes('grosir') || q.includes('korporat') || q.includes('seragam')) {
     return 'Untuk order perusahaan/komunitas (MOQ mulai 24 pcs + bordir logo), kamu bisa langsung ketik jumlah pcs di halaman Corporate B2B (/corporate) untuk diskon otomatis 10%–25%.';
@@ -121,7 +121,7 @@ function smartFallback(query: string, products: CatalogItem[], vouchers: string[
     const bags = products.filter((p) => p.category === 'Bags').slice(0, 3);
     return `Koleksi tas tahan air kami: ${bags.map((p) => `${p.name} (${fmt(p.price)})`).join(', ')}.`;
   }
-  return 'Halo! Saya siap bantu cari jaket, tas, celana, saran ukuran, promo aktif (LINKED15), atau info pesanan P&P Urban Co. Coba tulis kebutuhanmu, misalnya "jaket hujan budget 400rb" atau "tas laptop tahan air".';
+  return 'Halo! Saya siap bantu cari jaket, tas, celana, saran ukuran, promo aktif (LINKED15), atau info pesanan PNP Urban Co. Coba tulis kebutuhanmu, misalnya "jaket hujan budget 400rb" atau "tas laptop tahan air".';
 }
 
 export async function GET() {
@@ -159,7 +159,7 @@ export async function POST(req: Request) {
       )
       .join('\n');
 
-    const systemPrompt = `Kamu adalah "P&P Trail AI Assistant", asisten belanja AI resmi yang ramah, santai, cerdas, dan membantu untuk toko online fesyen urban outdoor **P&P Urban Co.** (Linked In Style, berlokasi di Depok, Jawa Barat).
+    const systemPrompt = `Kamu adalah "PNP Trail AI Assistant", asisten belanja AI resmi yang ramah, santai, cerdas, dan membantu untuk toko online fesyen urban outdoor **PNP Urban Co.** (Linked In Style, berlokasi di Depok, Jawa Barat).
 
 ATURAN PENTING:
 1. Jawab dalam Bahasa Indonesia yang ramah, natural, singkat (maksimal 3-4 kalimat per balasan), dan langsung menjawab pertanyaan pembeli secara interaktif.

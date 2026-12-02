@@ -43,8 +43,8 @@ export async function generateMetadata({
 
   if (!prod) {
     return {
-      title: 'Produk — P&P Urban Co.',
-      description: 'Koleksi Urban Outdoor Fashion dari P&P Urban Co. — Linked In Style.',
+      title: 'Produk — PNP Urban Co.',
+      description: 'Koleksi Urban Outdoor Fashion dari PNP Urban Co. — Linked In Style.',
     };
   }
 
@@ -52,7 +52,7 @@ export async function generateMetadata({
     ? '/images/hero-trail.jpg'
     : prod.image_url;
 
-  const title = `${prod.name} (${fmt(prod.price)}) | P&P Urban Co.`;
+  const title = `${prod.name} (${fmt(prod.price)}) | PNP Urban Co.`;
   const desc = `${prod.category} · ${prod.badge} — ${prod.description.slice(0, 140)} | Garansi Seumur Hidup & Gratis Ongkir Min. 400rb.`;
 
   return {
@@ -62,7 +62,7 @@ export async function generateMetadata({
       title,
       description: desc,
       url: `https://pp-urban-co-store.vercel.app/products/${slug}`,
-      siteName: 'P&P Urban Co.',
+      siteName: 'PNP Urban Co.',
       images: [{ url: ogImg, width: 900, height: 1200, alt: prod.name }],
       locale: 'id_ID',
       type: 'website',

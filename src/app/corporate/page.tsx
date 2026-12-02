@@ -59,7 +59,7 @@ export default function CorporateB2BPage() {
         <h1 className="text-3xl font-extrabold mt-3">Corporate / B2B Custom Order</h1>
         {done ? (
           <div className="mt-6 p-6 rounded-2xl bg-emerald-50 border border-emerald-200 text-sm">
-            Permintaan penawaran tercatat dengan nomor <strong className="font-mono">{done}</strong>. Tim B2B P&amp;P Urban Co. akan mengirimkan Quotation PDF ke email Anda.
+            Permintaan penawaran tercatat dengan nomor <strong className="font-mono">{done}</strong>. Tim B2B PNP Urban Co. akan mengirimkan Quotation PDF ke email Anda.
           </div>
         ) : (
           <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">

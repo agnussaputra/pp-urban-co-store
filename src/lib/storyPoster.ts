@@ -66,7 +66,7 @@ export async function downloadIGStoryPoster(prod: PosterProduct): Promise<void> 
 
   ctx.fillStyle = '#FFFFFF';
   ctx.font = 'bold 64px Georgia, serif';
-  ctx.fillText('P&P Urban Co.', W / 2, 184);
+  ctx.fillText('PNP Urban Co.', W / 2, 184);
 
   ctx.fillStyle = '#A3A3A3';
   ctx.font = '600 24px sans-serif';

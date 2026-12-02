@@ -2,8 +2,8 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'P&P Urban Co. — Official Store',
-    short_name: 'P&P Urban',
+    name: 'PNP Urban Co. — Official Store',
+    short_name: 'PNP Urban',
     description: 'Official Urban Outdoor Store — Outerwear tahan cuaca, tas modular Cordura, Lifetime Warranty & Corporate B2B.',
     start_url: '/',
     display: 'standalone',

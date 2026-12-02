@@ -167,7 +167,7 @@ export default function CheckoutPage() {
   if (createdOrder) {
     const qrisSrc = settings.qris_image_url || '/images/qris-pp-urban-co.svg';
     const waText = encodeURIComponent(
-      `Halo Admin P&P Urban Co., saya sudah memesan dengan nomor ${createdOrder.order_number} (Total ${fmt(Number(createdOrder.grand_total))}). Mohon diproses ya!`
+      `Halo Admin PNP Urban Co., saya sudah memesan dengan nomor ${createdOrder.order_number} (Total ${fmt(Number(createdOrder.grand_total))}). Mohon diproses ya!`
     );
     const isCod = createdOrder.payment_method === 'cod_outlet';
 
@@ -200,14 +200,14 @@ export default function CheckoutPage() {
           ) : isCod ? (
             <div className="p-5 rounded-2xl bg-neutral-50 border text-xs text-left space-y-2">
               <p className="font-extrabold text-sm">Bayar di Tempat / Click &amp; Collect</p>
-              <p className="text-neutral-600">Tunjukkan nomor pesanan <strong>{createdOrder.order_number}</strong> saat mengambil barang di Outlet P&amp;P Urban Co. atau kepada kurir internal kami.</p>
+              <p className="text-neutral-600">Tunjukkan nomor pesanan <strong>{createdOrder.order_number}</strong> saat mengambil barang di Outlet PNP Urban Co. atau kepada kurir internal kami.</p>
             </div>
           ) : (
             <div className="p-5 rounded-2xl bg-neutral-50 border text-xs text-left space-y-4">
               {createdOrder.payment_method !== 'bank_transfer' && (
                 <div className="text-center space-y-2">
-                  <p className="font-extrabold text-sm">Scan QRIS Resmi P&amp;P Urban Co.</p>
-                  <img src={qrisSrc} alt="QRIS P&P Urban Co." className="w-60 mx-auto object-contain rounded-2xl border bg-white p-2 shadow-xs" />
+                  <p className="font-extrabold text-sm">Scan QRIS Resmi PNP Urban Co.</p>
+                  <img src={qrisSrc} alt="QRIS PNP Urban Co." className="w-60 mx-auto object-contain rounded-2xl border bg-white p-2 shadow-xs" />
                   <p className="text-[11px] text-neutral-500">Bisa scan pakai GoPay, OVO, DANA, ShopeePay, BCA Mobile, Livin&apos;, BRImo, dan m-Banking lainnya.</p>
                 </div>
               )}
@@ -226,7 +226,7 @@ export default function CheckoutPage() {
                     {copied === 'rek' ? 'Disalin' : 'Salin'}
                   </button>
                 </div>
-                <p>Atas Nama: <strong>{settings.bank_holder || 'P&P Urban Co. (Agnus Saputra)'}</strong></p>
+                <p>Atas Nama: <strong>{settings.bank_holder || 'PNP Urban Co. (Agnus Saputra)'}</strong></p>
               </div>
 
               {proofSent ? (

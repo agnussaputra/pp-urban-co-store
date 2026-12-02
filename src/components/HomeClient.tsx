@@ -71,7 +71,7 @@ const CATEGORIES = [
 const FAQS = [
   {
     q: 'Apakah produk Outerwear & Bags benar-benar bergaransi seumur hidup?',
-    a: 'Ya! Semua Outerwear dan Bags P&P Urban Co. dilindungi Lifetime Warranty resmi untuk perbaikan jahitan, resleting YKK, dan buckle (estimasi 14–21 hari kerja). Jika kerusakan tidak bisa direparasi, kamu mendapat voucher pengganti 35%.',
+    a: 'Ya! Semua Outerwear dan Bags PNP Urban Co. dilindungi Lifetime Warranty resmi untuk perbaikan jahitan, resleting YKK, dan buckle (estimasi 14–21 hari kerja). Jika kerusakan tidak bisa direparasi, kamu mendapat voucher pengganti 35%.',
   },
   {
     q: 'Bagaimana cara pembayaran dan apakah bisa COD / ambil di outlet?',
@@ -157,11 +157,11 @@ export default function HomeClient({ initialProducts, initialHero }: { initialPr
             <div className="flex flex-col items-center text-center">
               <img
                 src="/images/logo-icon-transparent.png"
-                alt="P&P Urban Co."
+                alt="PNP Urban Co."
                 className="h-11 sm:h-14 w-auto object-contain drop-shadow-[0_4px_16px_rgba(0,0,0,0.45)] mb-2"
               />
               <h1 className="font-serif text-3xl sm:text-[42px] font-semibold tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)] leading-none">
-                P&amp;P Urban Co.
+                PNP Urban Co.
               </h1>
               <p className="text-[10px] font-medium uppercase tracking-[0.34em] text-white/85 mt-2">
                 Linked In Style

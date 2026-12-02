@@ -26,27 +26,27 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://pp-urban-co-store.vercel.app'),
-  title: 'P&P Urban Co. — Linked In Style | Official Urban Outdoor Store',
-  description: 'Official store P&P Urban Co. — Outerwear tahan cuaca 10K, tas modular Cordura 1000D, apparel teknis, Lifetime Warranty, dan Corporate B2B.',
+  title: 'PNP Urban Co. — Linked In Style | Official Urban Outdoor Store',
+  description: 'Official store PNP Urban Co. — Outerwear tahan cuaca 10K, tas modular Cordura 1000D, apparel teknis, Lifetime Warranty, dan Corporate B2B.',
   openGraph: {
-    title: 'P&P Urban Co. — Linked In Style',
+    title: 'PNP Urban Co. — Linked In Style',
     description: 'Outerwear waterproof 10.000mm, tas modular Cordura, dan apparel urban outdoor dengan garansi reparasi seumur hidup.',
     url: 'https://pp-urban-co-store.vercel.app',
-    siteName: 'P&P Urban Co.',
-    images: [{ url: '/images/hero-trail.jpg', width: 1200, height: 675, alt: 'P&P Urban Co. S/S26 Urban Trail' }],
+    siteName: 'PNP Urban Co.',
+    images: [{ url: '/images/hero-trail.jpg', width: 1200, height: 675, alt: 'PNP Urban Co. S/S26 Urban Trail' }],
     locale: 'id_ID',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'P&P Urban Co. — Linked In Style',
+    title: 'PNP Urban Co. — Linked In Style',
     description: 'Official Urban Outdoor Store dengan Lifetime Warranty & Corporate B2B.',
     images: ['/images/hero-trail.jpg'],
   },
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
-    title: 'P&P Urban',
+    title: 'PNP Urban',
   },
 };
 

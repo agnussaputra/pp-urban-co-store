@@ -79,10 +79,10 @@ export default function BioLinkPage() {
         {/* Brand Identity Card */}
         <div className="text-center space-y-3">
           <div className="w-20 h-20 rounded-full bg-white mx-auto p-3 flex items-center justify-center shadow-2xl ring-4 ring-[#F2C811]/30">
-            <img src="/images/logo-icon-transparent.png" alt="P&P Urban Co." className="w-full h-full object-contain" />
+            <img src="/images/logo-icon-transparent.png" alt="PNP Urban Co." className="w-full h-full object-contain" />
           </div>
           <div>
-            <h1 className="font-serif text-3xl font-semibold tracking-tight">P&amp;P Urban Co.</h1>
+            <h1 className="font-serif text-3xl font-semibold tracking-tight">PNP Urban Co.</h1>
             <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#F2C811] mt-1">
               LINKED IN STYLE · URBAN OUTDOOR
             </p>
@@ -140,7 +140,7 @@ export default function BioLinkPage() {
           ))}
 
           <a
-            href={`https://wa.me/${waAdmin}?text=${encodeURIComponent('Halo Admin P&P Urban Co., saya dari Instagram ingin tanya produk!')}`}
+            href={`https://wa.me/${waAdmin}?text=${encodeURIComponent('Halo Admin PNP Urban Co., saya dari Instagram ingin tanya produk!')}`}
             target="_blank"
             rel="noreferrer"
             className="flex items-center gap-4 p-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white transition shadow-lg"
@@ -157,7 +157,7 @@ export default function BioLinkPage() {
         </div>
 
         <p className="text-center text-[11px] text-neutral-500 pt-2">
-          © 2026 P&amp;P Urban Co. · Depok, Indonesia
+          © 2026 PNP Urban Co. · Depok, Indonesia
         </p>
       </div>
     </main>

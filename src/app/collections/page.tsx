@@ -92,7 +92,7 @@ export default function CollectionsPage() {
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
         <div>
           <p className="text-xs font-extrabold uppercase tracking-widest text-neutral-500">
-            P&amp;P URBAN CO. · {filtered.length} PRODUK
+            PNP URBAN CO. · {filtered.length} PRODUK
           </p>
           <h1 className="text-3xl font-black mt-1">Koleksi Urban Outdoor</h1>
         </div>

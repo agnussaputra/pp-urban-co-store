@@ -127,7 +127,7 @@ export default function AccountPage() {
 
   return (
     <main className="max-w-5xl mx-auto px-4 py-12 space-y-6">
-      {/* Header Profil + Kartu P&P Trail Club */}
+      {/* Header Profil + Kartu PNP Trail Club */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div className="lg:col-span-7 rounded-3xl bg-[#181818] text-white p-7 flex flex-col justify-between gap-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -159,7 +159,7 @@ export default function AccountPage() {
         <div className="lg:col-span-5 rounded-3xl bg-gradient-to-br from-[#232323] to-[#111111] border border-[#F2C811]/40 text-white p-6 space-y-3">
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#F2C811]">
-              <Award className="w-4 h-4" /> P&amp;P Trail Club
+              <Award className="w-4 h-4" /> PNP Trail Club
             </span>
             <span className="px-2.5 py-0.5 rounded-full bg-[#F2C811]/20 text-[#F2C811] text-[10px] font-extrabold">{tier}</span>
           </div>

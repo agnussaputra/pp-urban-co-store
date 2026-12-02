@@ -75,9 +75,9 @@ export default function InvoicePage() {
         {/* Header Brand & Stempel Status */}
         <div className="flex flex-wrap justify-between items-start gap-4 border-b pb-6">
           <div className="flex items-center gap-3">
-            <img src="/images/logo-icon-transparent.png" alt="P&P" className="h-9 w-auto object-contain" />
+            <img src="/images/logo-icon-transparent.png" alt="PNP" className="h-9 w-auto object-contain" />
             <div>
-              <p className="font-serif text-2xl font-semibold text-[#181818] leading-none">P&amp;P Urban Co.</p>
+              <p className="font-serif text-2xl font-semibold text-[#181818] leading-none">PNP Urban Co.</p>
               <p className="text-[10px] uppercase tracking-[0.22em] text-[#B45309] font-bold mt-1">Official Tax Invoice</p>
               <p className="text-[11px] text-neutral-500 mt-1">Bandung HQ: Jl. Ir. H. Juanda No. 128 · Tangsel Hub</p>
             </div>

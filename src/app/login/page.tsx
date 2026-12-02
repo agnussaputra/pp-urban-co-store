@@ -31,7 +31,7 @@ export default function LoginPage() {
   return (
     <main className="max-w-md mx-auto px-4 py-16">
       <div className="rounded-3xl bg-white border p-8 shadow-xs">
-        <h1 className="text-2xl font-extrabold">Masuk ke P&amp;P Urban Co.</h1>
+        <h1 className="text-2xl font-extrabold">Masuk ke PNP Urban Co.</h1>
         <p className="text-xs text-neutral-500 mt-1">Gunakan akun Pelanggan atau akun Owner untuk masuk.</p>
         {error && <div className="mt-4 p-3 rounded-xl bg-red-50 text-red-700 text-xs font-semibold">{error}</div>}
         <form onSubmit={submit} className="mt-6 space-y-4">

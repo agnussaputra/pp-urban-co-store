@@ -9,7 +9,7 @@ export async function GET() {
       settings: {
         bank_name: 'BCA',
         bank_account: '1234-5678-90',
-        bank_holder: 'P&P Urban Co. (Agnus Saputra)',
+        bank_holder: 'PNP Urban Co. (Agnus Saputra)',
         whatsapp_admin: '6281234567890',
         qris_image_url: '',
         hero_slide_1: '',

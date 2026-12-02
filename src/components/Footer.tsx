@@ -7,9 +7,9 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 grid grid-cols-1 md:grid-cols-12 gap-10 text-xs">
         <div className="md:col-span-5 space-y-4">
           <Link href="/" className="inline-flex items-center gap-3">
-            <img src="/images/logo-icon-transparent.png" alt="P&P" className="h-8 w-auto object-contain" />
+            <img src="/images/logo-icon-transparent.png" alt="PNP" className="h-8 w-auto object-contain" />
             <div>
-              <p className="font-serif text-xl font-semibold text-white tracking-tight leading-none">P&amp;P Urban Co.</p>
+              <p className="font-serif text-xl font-semibold text-white tracking-tight leading-none">PNP Urban Co.</p>
               <p className="text-[9px] uppercase tracking-[0.25em] text-[#F2C811] mt-1">Linked In Style</p>
             </div>
           </Link>
@@ -54,7 +54,7 @@ export default function Footer() {
           <p>Bandung HQ: Jl. Ir. H. Juanda No. 128</p>
           <p>Tangsel Hub: Jl. Raya Puspiptek No. 45</p>
           <p>Jam Operasional: 10.00 – 21.00 WIB</p>
-          <p className="pt-4 text-neutral-500 text-[11px]">© 2026 P&amp;P Urban Co. · Agnus Saputra (241011700096)</p>
+          <p className="pt-4 text-neutral-500 text-[11px]">© 2026 PNP Urban Co. · Agnus Saputra (241011700096)</p>
         </div>
       </div>
     </footer>

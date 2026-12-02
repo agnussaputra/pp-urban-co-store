@@ -24,7 +24,7 @@ export default function LifetimeWarrantyPage() {
         {err && <div className="mt-4 p-3 rounded-xl bg-red-50 text-red-700 text-xs">{err}</div>}
         {done ? (
           <div className="mt-6 p-6 rounded-2xl bg-emerald-50 border border-emerald-200 text-sm">
-            Klaim garansi berhasil tercatat dengan nomor <strong className="font-mono">{done}</strong>. Tim CS P&amp;P Urban Co. akan merespons maksimal 3 hari kerja.
+            Klaim garansi berhasil tercatat dengan nomor <strong className="font-mono">{done}</strong>. Tim CS PNP Urban Co. akan merespons maksimal 3 hari kerja.
           </div>
         ) : (
           <form onSubmit={submit} className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">

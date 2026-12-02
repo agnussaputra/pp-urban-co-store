@@ -35,7 +35,7 @@ export default function TrailAssistant() {
   const [msgs, setMsgs] = useState<Msg[]>([
     {
       role: 'bot',
-      text: 'Halo! Saya P&P Trail Assistant. Tanyakan apa saja bebas—misalnya rekomendasi jaket sesuai budget, saran ukuran dari tinggi & berat badanmu, atau info promo & ongkir!',
+      text: 'Halo! Saya PNP Trail Assistant. Tanyakan apa saja bebas—misalnya rekomendasi jaket sesuai budget, saran ukuran dari tinggi & berat badanmu, atau info promo & ongkir!',
     },
   ]);
   const endRef = useRef<HTMLDivElement>(null);
@@ -99,7 +99,7 @@ export default function TrailAssistant() {
                 <Sparkles className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-xs font-extrabold leading-tight">P&amp;P Trail AI Assistant</p>
+                <p className="text-xs font-extrabold leading-tight">PNP Trail AI Assistant</p>
                 <p className="text-[10px] text-emerald-400 font-semibold">
                   ● {aiMode === 'groq' || aiMode === 'gemini' ? 'Powered by Live AI' : 'Online 24 Jam'}
                 </p>
@@ -200,7 +200,7 @@ export default function TrailAssistant() {
               </button>
             </form>
             <a
-              href={`https://wa.me/${waAdmin}?text=${encodeURIComponent('Halo Admin P&P Urban Co., saya ingin bertanya tentang produk.')}`}
+              href={`https://wa.me/${waAdmin}?text=${encodeURIComponent('Halo Admin PNP Urban Co., saya ingin bertanya tentang produk.')}`}
               target="_blank"
               rel="noreferrer"
               className="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold flex items-center justify-center gap-1.5"
@@ -215,7 +215,7 @@ export default function TrailAssistant() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        aria-label="Buka P&P Trail AI Assistant"
+        aria-label="Buka PNP Trail AI Assistant"
         className="flex items-center gap-2 px-4 py-3 rounded-full bg-[#181818] hover:bg-neutral-800 text-[#F2C811] shadow-2xl border border-[#F2C811]/40 text-xs font-extrabold cursor-pointer transition hover:scale-105"
       >
         {open ? <X className="w-4 h-4" /> : <MessageSquare className="w-4 h-4" />}

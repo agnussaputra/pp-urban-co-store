@@ -66,7 +66,7 @@ export default function LookbookPage() {
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
       <section className="relative rounded-3xl overflow-hidden bg-[#141414] text-white min-h-[300px] flex items-end p-8 sm:p-12">
-        <img src="/images/hero-editorial.jpg" alt="P&P Urban Co. Lookbook S/S26" className="absolute inset-0 w-full h-full object-cover opacity-55" />
+        <img src="/images/hero-editorial.jpg" alt="PNP Urban Co. Lookbook S/S26" className="absolute inset-0 w-full h-full object-cover opacity-55" />
         <div className="relative z-10 max-w-2xl space-y-3">
           <span className="px-3 py-1 rounded-full bg-[#F2C811] text-black text-[11px] font-extrabold uppercase tracking-wider">
             EDITORIAL LOOKBOOK S/S26 · SHOP THE LOOK
