@@ -1,6 +1,7 @@
 export interface SendOtpEmailResult {
   sent: boolean;
-  provider: 'resend' | 'demo';
+  provider: 'brevo' | 'resend' | 'demo';
+  reason?: string;
 }
 
 export async function sendOtpEmail(
@@ -8,13 +9,6 @@ export async function sendOtpEmail(
   otpCode: string,
   purpose: 'register' | 'reset'
 ): Promise<SendOtpEmailResult> {
-  const apiKey = (process.env.RESEND_API_KEY || '').trim();
-  const fromAddr = (process.env.RESEND_FROM_EMAIL || 'PNP Urban Co. <onboarding@resend.dev>').trim();
-
-  if (apiKey.length < 10) {
-    return { sent: false, provider: 'demo' };
-  }
-
   const subject =
     purpose === 'register'
       ? `Kode Verifikasi Akun PNP Urban Co.: ${otpCode}`
@@ -42,25 +36,59 @@ export async function sendOtpEmail(
     </div>
   `;
 
-  try {
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        from: fromAddr,
-        to: [toEmail],
-        subject,
-        html,
-      }),
-    });
-    if (res.ok) {
-      return { sent: true, provider: 'resend' };
+  // 1. Primary: Brevo Transactional Email API (Free 300/day, works with verified Gmail without custom domain)
+  const brevoKey = (process.env.BREVO_API_KEY || '').trim();
+  const brevoSender = (process.env.BREVO_SENDER_EMAIL || 'bastukagnus@gmail.com').trim();
+  if (brevoKey.length > 10) {
+    try {
+      const bRes = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'api-key': brevoKey,
+        },
+        body: JSON.stringify({
+          sender: { name: 'PNP Urban Co.', email: brevoSender },
+          to: [{ email: toEmail }],
+          subject,
+          htmlContent: html,
+        }),
+      });
+      if (bRes.ok) {
+        return { sent: true, provider: 'brevo' };
+      }
+      const errTxt = await bRes.text().catch(() => '');
+      return { sent: false, provider: 'demo', reason: `Brevo HTTP ${bRes.status}: ${errTxt.slice(0, 180)}` };
+    } catch (e) {
+      return { sent: false, provider: 'demo', reason: `Brevo network error: ${e instanceof Error ? e.message : 'unknown'}` };
     }
-    return { sent: false, provider: 'demo' };
-  } catch {
-    return { sent: false, provider: 'demo' };
   }
+
+  // 2. Secondary: Resend REST API
+  const resendKey = (process.env.RESEND_API_KEY || '').trim();
+  const fromAddr = (process.env.RESEND_FROM_EMAIL || 'PNP Urban Co. <onboarding@resend.dev>').trim();
+  if (resendKey.length > 10) {
+    try {
+      const res = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${resendKey}`,
+        },
+        body: JSON.stringify({
+          from: fromAddr,
+          to: [toEmail],
+          subject,
+          html,
+        }),
+      });
+      if (res.ok) {
+        return { sent: true, provider: 'resend' };
+      }
+    } catch {
+      // fall through to demo
+    }
+  }
+
+  return { sent: false, provider: 'demo', reason: 'BREVO_API_KEY / RESEND_API_KEY belum terdeteksi di server.' };
 }

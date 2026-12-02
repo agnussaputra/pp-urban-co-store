@@ -13,6 +13,13 @@ const SendOtpSchema = z.object({
   website: z.string().optional(), // anti-bot honeypot
 });
 
+export async function GET() {
+  const hasBrevo = Boolean((process.env.BREVO_API_KEY || '').trim().length > 10);
+  const hasResend = Boolean((process.env.RESEND_API_KEY || '').trim().length > 10);
+  const sender = (process.env.BREVO_SENDER_EMAIL || 'bastukagnus@gmail.com').trim();
+  return NextResponse.json({ ok: true, brevoKeyLoaded: hasBrevo, resendKeyLoaded: hasResend, sender });
+}
+
 export async function POST(req: Request) {
   try {
     const raw = await req.json();
@@ -92,7 +99,7 @@ export async function POST(req: Request) {
       ok: true,
       provider: 'demo',
       devOtp: otpCode,
-      message: 'Mode Demo OTP aktif (BREVO_API_KEY belum dipasang di Vercel). Gunakan kode di layar untuk verifikasi.',
+      message: `Mode Demo OTP (${mailRes.reason || 'email belum aktif'}). Gunakan kode di layar untuk verifikasi.`,
     });
   } catch (err) {
     return NextResponse.json(
