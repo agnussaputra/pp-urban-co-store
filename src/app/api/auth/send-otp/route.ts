@@ -82,7 +82,7 @@ export async function POST(req: Request) {
     if (mailRes.sent) {
       return NextResponse.json({
         ok: true,
-        provider: 'resend',
+        provider: mailRes.provider,
         message: `Kode OTP 6 digit telah dikirim ke ${emailNorm}. Berlaku 10 menit.`,
       });
     }
@@ -92,7 +92,7 @@ export async function POST(req: Request) {
       ok: true,
       provider: 'demo',
       devOtp: otpCode,
-      message: 'Mode Demo OTP aktif (RESEND_API_KEY belum dipasang di Vercel). Gunakan kode di layar untuk verifikasi.',
+      message: 'Mode Demo OTP aktif (BREVO_API_KEY belum dipasang di Vercel). Gunakan kode di layar untuk verifikasi.',
     });
   } catch (err) {
     return NextResponse.json(

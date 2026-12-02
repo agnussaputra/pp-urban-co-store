@@ -156,7 +156,7 @@ export default function RegisterPage() {
                 required
                 maxLength={6}
                 inputMode="numeric"
-                placeholder="Masukkan 6 digit kode OTP"
+                placeholder="000000"
                 value={otpCode}
                 onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-[#181818] bg-[#FAF9F6] font-mono text-base font-black tracking-[0.35em] text-center"
