@@ -36,9 +36,10 @@ export async function ensureSchemaAndSeed(force = false) {
         `SELECT to_regclass('public.user_addresses') AS ua,
                 to_regclass('public.vouchers') AS vc,
                 to_regclass('public.email_otps') AS otp,
-                EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='users' AND column_name='avatar_url') AS has_oauth`
+                EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='users' AND column_name='avatar_url') AS has_oauth,
+                EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='orders' AND column_name='tracking_history_json') AS has_track`
       );
-      if (rows[0]?.ua && rows[0]?.vc && rows[0]?.otp && rows[0]?.has_oauth) {
+      if (rows[0]?.ua && rows[0]?.vc && rows[0]?.otp && rows[0]?.has_oauth && rows[0]?.has_track) {
         global.__ppInitialized = true;
         return { mode: 'postgresql', message: 'Database sudah siap (fast-check).' };
       }

@@ -505,6 +505,9 @@ export default function OwnerPanelPage() {
                         <button type="button" onClick={() => updateOrder(o.id, 'paid', 'paid')} className="px-2.5 py-1 rounded bg-emerald-600 text-white font-bold cursor-pointer">
                           Lunas
                         </button>
+                        <button type="button" onClick={() => updateOrder(o.id, 'packing', 'paid')} className="px-2.5 py-1 rounded bg-amber-500 text-white font-bold cursor-pointer">
+                          Dikemas
+                        </button>
                         <button type="button" onClick={() => updateOrder(o.id, 'shipped')} className="px-2.5 py-1 rounded bg-[#141414] text-[#F2C811] font-bold cursor-pointer">
                           Kirim + Resi
                         </button>

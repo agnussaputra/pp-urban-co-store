@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { ensureSchemaAndSeed, getPool, hasDatabase } from '@/lib/db';
 import { getSessionUser } from '@/lib/auth';
 import { formatFriendlyError } from '@/lib/formatError';
+import { sendOrderStatusEmail } from '@/lib/mailer';
 import { calculateShippingCost } from '@/lib/shipping';
 
 export async function GET(req: Request) {
@@ -15,7 +16,7 @@ export async function GET(req: Request) {
 
   if (trackNo) {
     const { rows } = await pool.query('SELECT * FROM orders WHERE order_number = $1', [trackNo.trim().toUpperCase()]);
-    return NextResponse.json({ orders: rows });
+    return NextResponse.json({ orders: rows }, { headers: { 'Cache-Control': 'no-store, max-age=0' } });
   }
 
   const user = await getSessionUser();
@@ -23,13 +24,13 @@ export async function GET(req: Request) {
 
   if (user.role === 'OWNER') {
     const { rows } = await pool.query('SELECT * FROM orders ORDER BY created_at DESC LIMIT 100');
-    return NextResponse.json({ orders: rows });
+    return NextResponse.json({ orders: rows }, { headers: { 'Cache-Control': 'no-store, max-age=0' } });
   }
   const { rows } = await pool.query('SELECT * FROM orders WHERE user_id = $1 OR customer_email = $2 ORDER BY created_at DESC', [
     user.id,
     user.email,
   ]);
-  return NextResponse.json({ orders: rows });
+  return NextResponse.json({ orders: rows }, { headers: { 'Cache-Control': 'no-store, max-age=0' } });
 }
 
 const CreateOrderSchema = z.object({
@@ -148,8 +149,8 @@ export async function POST(req: Request) {
     }
 
     const { rows } = await pool.query(
-      `INSERT INTO orders (order_number, user_id, customer_name, customer_email, customer_phone, shipping_address, courier, voucher_code, subtotal, discount, tax, shipping_cost, grand_total, payment_method, midtrans_token, midtrans_redirect_url, items_json)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17::jsonb) RETURNING *`,
+      `INSERT INTO orders (order_number, user_id, customer_name, customer_email, customer_phone, shipping_address, courier, voucher_code, subtotal, discount, tax, shipping_cost, grand_total, payment_method, midtrans_token, midtrans_redirect_url, items_json, tracking_history_json)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17::jsonb,$18::jsonb) RETURNING *`,
       [
         orderNumber,
         user?.id || null,
@@ -168,12 +169,29 @@ export async function POST(req: Request) {
         midtransToken,
         midtransRedirectUrl,
         JSON.stringify(verifiedItems),
+        JSON.stringify([
+          {
+            status: 'pending_payment',
+            title: 'Pesanan Dibuat',
+            note: `Pesanan diterima (${body.courier}). Menunggu pembayaran.`,
+            timestamp: new Date().toISOString(),
+          },
+        ]),
       ]
     );
 
     for (const item of verifiedItems) {
       await pool.query('UPDATE products SET stock = GREATEST(0, stock - $1) WHERE UPPER(sku) = $2', [item.qty, item.sku.toUpperCase()]);
     }
+
+    void sendOrderStatusEmail({
+      toEmail: body.customerEmail,
+      customerName: body.customerName,
+      orderNumber,
+      status: 'pending_payment',
+      courier: body.courier,
+      grandTotal,
+    });
 
     return NextResponse.json({ ok: true, order: rows[0] }, { status: 201 });
   } catch (err) {

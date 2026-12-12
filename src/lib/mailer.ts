@@ -92,3 +92,109 @@ export async function sendOtpEmail(
 
   return { sent: false, provider: 'demo', reason: 'BREVO_API_KEY / RESEND_API_KEY belum terdeteksi di server.' };
 }
+
+export interface OrderEmailPayload {
+  toEmail: string;
+  customerName: string;
+  orderNumber: string;
+  status: string;
+  trackingNumber?: string | null;
+  courier?: string | null;
+  grandTotal?: number | null;
+}
+
+const STATUS_META: Record<string, { subject: string; title: string; desc: string; badge: string }> = {
+  pending_payment: {
+    subject: 'Pesanan Diterima — Menunggu Pembayaran',
+    title: 'Terima kasih! Pesananmu telah tercatat',
+    desc: 'Silakan selesaikan pembayaran agar tim PNP Urban Co. segera mengemas pesananmu.',
+    badge: 'MENUNGGU BAYAR',
+  },
+  paid: {
+    subject: 'Pembayaran Lunas & Terkonfirmasi',
+    title: 'Pembayaranmu telah kami terima!',
+    desc: 'Pesananmu kini masuk antrean gudang PNP Urban Co. untuk segera disiapkan dan dikemas.',
+    badge: 'LUNAS',
+  },
+  packing: {
+    subject: 'Pesanan Sedang Dikemas',
+    title: 'Tim gudang sedang mengemas pesananmu',
+    desc: 'Produkmu sedang melewati pengecekan kualitas (QC) dan pengemasan aman sebelum diserahkan ke kurir.',
+    badge: 'DIKEMAS',
+  },
+  shipped: {
+    subject: 'Paket Telah Dikirim!',
+    title: 'Pesananmu sedang dalam perjalanan',
+    desc: 'Paket telah diserahkan ke ekspedisi. Pantau status pengiriman secara live menggunakan tombol di bawah.',
+    badge: 'DIKIRIM',
+  },
+  delivered: {
+    subject: 'Pesanan Selesai & Diterima',
+    title: 'Pesanan telah sampai di tujuan',
+    desc: 'Terima kasih telah berbelanja di PNP Urban Co. Semua produk dilindungi garansi resmi melalui halaman Warranty.',
+    badge: 'SELESAI',
+  },
+  cancelled: {
+    subject: 'Pesanan Dibatalkan',
+    title: 'Status pesanan diperbarui: Dibatalkan',
+    desc: 'Pesanan ini dibatalkan atau melewati batas waktu pembayaran. Hubungi admin jika memerlukan bantuan.',
+    badge: 'DIBATALKAN',
+  },
+};
+
+export async function sendOrderStatusEmail(payload: OrderEmailPayload): Promise<void> {
+  const brevoKey = (process.env.BREVO_API_KEY || '').trim();
+  const brevoSender = (process.env.BREVO_SENDER_EMAIL || 'bastukagnus@gmail.com').trim();
+  if (brevoKey.length <= 10 || !payload.toEmail || !payload.toEmail.includes('@')) return;
+
+  const meta = STATUS_META[payload.status] || {
+    subject: `Update Pesanan ${payload.orderNumber}`,
+    title: `Status pesanan berubah: ${payload.status.toUpperCase()}`,
+    desc: 'Pantau perkembangan terbaru pesananmu melalui tautan pelacakan live di bawah ini.',
+    badge: payload.status.toUpperCase(),
+  };
+
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://pp-urban-co-store.vercel.app').replace(/\/+$/, '');
+  const trackUrl = `${siteUrl}/track?order=${encodeURIComponent(payload.orderNumber)}`;
+  const totalStr = payload.grandTotal
+    ? `Rp ${Math.round(Number(payload.grandTotal)).toLocaleString('id-ID')}`
+    : '';
+
+  const html = `
+    <div style="font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; padding: 24px; border: 1px solid #e5e5e5; border-radius: 16px; background: #ffffff;">
+      <div style="background: #141414; color: #F2C811; padding: 16px 20px; border-radius: 12px; text-align: center;">
+        <div style="font-size: 20px; font-weight: bold; color: #ffffff;">PNP Urban Co.</div>
+        <div style="font-size: 11px; letter-spacing: 2px; margin-top: 4px;">LINKED IN STYLE</div>
+      </div>
+      <div style="margin-top: 20px;">
+        <span style="display:inline-block; background:#FEF9DB; color:#181818; font-size:11px; font-weight:800; padding:4px 10px; border-radius:999px; border:1px solid #F2C811;">${meta.badge}</span>
+        <h2 style="color: #181818; font-size: 18px; margin: 12px 0 8px;">${meta.title}</h2>
+        <p style="color: #525252; font-size: 14px; line-height: 1.6; margin: 0;">Halo <strong>${payload.customerName}</strong>, ${meta.desc}</p>
+      </div>
+      <div style="background: #fafafa; border: 1px solid #e5e5e5; border-radius: 12px; padding: 14px 16px; margin: 18px 0; font-size: 13px; color: #262626; line-height: 1.7;">
+        <div><strong>No. Pesanan:</strong> <span style="font-family:monospace;">${payload.orderNumber}</span></div>
+        ${payload.courier ? `<div><strong>Kurir:</strong> ${payload.courier}</div>` : ''}
+        ${payload.trackingNumber ? `<div><strong>No. Resi:</strong> <span style="font-family:monospace; font-weight:bold;">${payload.trackingNumber}</span></div>` : ''}
+        ${totalStr ? `<div><strong>Total:</strong> ${totalStr}</div>` : ''}
+      </div>
+      <div style="text-align: center; margin: 22px 0 8px;">
+        <a href="${trackUrl}" style="display:inline-block; background:#141414; color:#F2C811; text-decoration:none; font-weight:800; font-size:12px; padding:12px 24px; border-radius:999px; letter-spacing:0.5px;">LACAK PESANAN LIVE →</a>
+      </div>
+    </div>
+  `;
+
+  try {
+    await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'api-key': brevoKey },
+      body: JSON.stringify({
+        sender: { name: 'PNP Urban Co.', email: brevoSender },
+        to: [{ email: payload.toEmail, name: payload.customerName }],
+        subject: `[${payload.orderNumber}] ${meta.subject}`,
+        htmlContent: html,
+      }),
+    });
+  } catch {
+    // Non-blocking email notification
+  }
+}

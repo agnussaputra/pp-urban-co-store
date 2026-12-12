@@ -199,7 +199,12 @@ export default function AccountPage() {
 
       {tab === 'orders' && (
         <div className="rounded-3xl bg-white border p-6">
-          <h2 className="font-extrabold text-lg mb-4">Riwayat Pesanan Saya</h2>
+          <div className="flex items-center justify-between gap-2 mb-4">
+            <h2 className="font-extrabold text-lg">Riwayat Pesanan Saya</h2>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" /> Live Auto-Update
+            </span>
+          </div>
           {!orders.length ? (
             <p className="text-sm text-neutral-500">
               Belum ada pesanan.{' '}
