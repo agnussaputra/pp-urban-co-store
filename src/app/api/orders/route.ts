@@ -148,6 +148,11 @@ export async function POST(req: Request) {
       }
     }
 
+    await pool.query(`
+      ALTER TABLE orders ADD COLUMN IF NOT EXISTS tracking_history_json JSONB NOT NULL DEFAULT '[]'::jsonb;
+      ALTER TABLE orders ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+    `);
+
     const { rows } = await pool.query(
       `INSERT INTO orders (order_number, user_id, customer_name, customer_email, customer_phone, shipping_address, courier, voucher_code, subtotal, discount, tax, shipping_cost, grand_total, payment_method, midtrans_token, midtrans_redirect_url, items_json, tracking_history_json)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17::jsonb,$18::jsonb) RETURNING *`,
