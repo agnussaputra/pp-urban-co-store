@@ -33,9 +33,12 @@ export async function ensureSchemaAndSeed(force = false) {
   if (!force) {
     try {
       const { rows } = await pool.query(
-        "SELECT to_regclass('public.user_addresses') AS ua, to_regclass('public.vouchers') AS vc, to_regclass('public.email_otps') AS otp"
+        `SELECT to_regclass('public.user_addresses') AS ua,
+                to_regclass('public.vouchers') AS vc,
+                to_regclass('public.email_otps') AS otp,
+                EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='users' AND column_name='avatar_url') AS has_oauth`
       );
-      if (rows[0]?.ua && rows[0]?.vc && rows[0]?.otp) {
+      if (rows[0]?.ua && rows[0]?.vc && rows[0]?.otp && rows[0]?.has_oauth) {
         global.__ppInitialized = true;
         return { mode: 'postgresql', message: 'Database sudah siap (fast-check).' };
       }

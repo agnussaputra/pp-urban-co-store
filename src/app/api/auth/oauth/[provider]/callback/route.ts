@@ -50,6 +50,13 @@ export async function GET(
     const profile = await exchangeCodeForProfile(req, provider, code);
     const pool = getPool();
 
+    // Ensure OAuth columns exist even on pre-existing Supabase databases
+    await pool.query(`
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS auth_provider VARCHAR(30) NOT NULL DEFAULT 'email';
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS provider_id VARCHAR(191);
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT;
+    `);
+
     // Check if email already exists (auto-link seamlessly)
     const { rows } = await pool.query(
       `SELECT id, full_name, email, role, COALESCE(is_blocked, FALSE) AS is_blocked, avatar_url
