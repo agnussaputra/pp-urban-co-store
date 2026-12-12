@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Eye, EyeOff } from 'lucide-react';
+import SocialLoginButtons from '@/components/SocialLoginButtons';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -33,8 +34,9 @@ export default function LoginPage() {
       <div className="rounded-3xl bg-white border p-8 shadow-xs">
         <h1 className="text-2xl font-extrabold">Masuk ke PNP Urban Co.</h1>
         <p className="text-xs text-neutral-500 mt-1">Gunakan akun Pelanggan atau akun Owner untuk masuk.</p>
-        {error && <div className="mt-4 p-3 rounded-xl bg-red-50 text-red-700 text-xs font-semibold">{error}</div>}
-        <form onSubmit={submit} className="mt-6 space-y-4">
+        <SocialLoginButtons mode="login" />
+        {error && <div className="mb-4 p-3 rounded-xl bg-red-50 text-red-700 text-xs font-semibold">{error}</div>}
+        <form onSubmit={submit} className="space-y-4">
           <div>
             <label className="block text-xs font-bold mb-1">Email</label>
             <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />

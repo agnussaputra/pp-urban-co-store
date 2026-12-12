@@ -120,18 +120,20 @@ export async function POST(req: Request) {
 
     let midtransToken: string | null = null;
     let midtransRedirectUrl: string | null = null;
-    const serverKey = process.env.MIDTRANS_SERVER_KEY;
+    const serverKey = (process.env.MIDTRANS_SERVER_KEY || '').trim();
     if (serverKey && serverKey.length > 5) {
-      const isProd = process.env.MIDTRANS_IS_PRODUCTION === 'true';
+      // Auto-force Sandbox whenever using SB-Mid-server-... key or MIDTRANS_IS_PRODUCTION !== 'true'
+      const isSandboxKey = serverKey.startsWith('SB-');
+      const isProd = !isSandboxKey && (process.env.MIDTRANS_IS_PRODUCTION || '').trim().toLowerCase() === 'true';
       const snapUrl = isProd
         ? 'https://app.midtrans.com/snap/v1/transactions'
         : 'https://app.sandbox.midtrans.com/snap/v1/transactions';
       const auth = Buffer.from(`${serverKey}:`).toString('base64');
       const mRes = await fetch(snapUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Basic ${auth}` },
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: `Basic ${auth}` },
         body: JSON.stringify({
-          transaction_details: { order_id: orderNumber, gross_amount: grandTotal },
+          transaction_details: { order_id: orderNumber, gross_amount: Math.round(grandTotal) },
           customer_details: { first_name: body.customerName, email: body.customerEmail, phone: body.customerPhone },
         }),
       });
@@ -139,6 +141,9 @@ export async function POST(req: Request) {
         const mJson = await mRes.json();
         midtransToken = mJson.token || null;
         midtransRedirectUrl = mJson.redirect_url || null;
+      } else {
+        const errText = await mRes.text().catch(() => '');
+        console.error('[Midtrans Snap]', isProd ? 'PROD' : 'SANDBOX', mRes.status, errText);
       }
     }
 

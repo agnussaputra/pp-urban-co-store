@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Eye, EyeOff, MailCheck, ShieldCheck } from 'lucide-react';
+import SocialLoginButtons from '@/components/SocialLoginButtons';
 
 function getPasswordStrength(pw: string): { label: string; color: string; pct: number } {
   let score = 0;
@@ -110,6 +111,7 @@ export default function RegisterPage() {
           </div>
         )}
 
+        <SocialLoginButtons mode="register" />
         <form onSubmit={submit} className="mt-5 space-y-4">
           {/* Hidden Honeypot Anti-Bot */}
           <input

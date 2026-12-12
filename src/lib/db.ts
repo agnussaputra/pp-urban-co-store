@@ -104,6 +104,9 @@ export async function ensureSchemaAndSeed(force = false) {
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_proof_url TEXT;
     ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified BOOLEAN NOT NULL DEFAULT FALSE;
     ALTER TABLE users ADD COLUMN IF NOT EXISTS is_blocked BOOLEAN NOT NULL DEFAULT FALSE;
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS auth_provider VARCHAR(30) NOT NULL DEFAULT 'email';
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS provider_id VARCHAR(191);
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT;
 
     CREATE TABLE IF NOT EXISTS email_otps (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
