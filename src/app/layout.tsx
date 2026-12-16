@@ -6,6 +6,8 @@ import Footer from '@/components/Footer';
 import TrailAssistant from '@/components/TrailAssistant';
 import MobileBottomNav from '@/components/MobileBottomNav';
 import CartDrawer from '@/components/CartDrawer';
+import LivePurchaseToast from '@/components/LivePurchaseToast';
+import InstallAppBanner from '@/components/InstallAppBanner';
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -55,9 +57,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="id" className={`${jakarta.variable} ${playfair.variable}`}>
       <body className="antialiased min-h-screen flex flex-col pb-16 md:pb-0">
         <Navbar />
+        <InstallAppBanner />
         <div className="flex-1">{children}</div>
         <Footer />
         <CartDrawer />
+        <LivePurchaseToast />
         <TrailAssistant />
         <MobileBottomNav />
       </body>

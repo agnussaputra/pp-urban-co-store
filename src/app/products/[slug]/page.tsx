@@ -412,6 +412,49 @@ export default function ProductDetailPage() {
           </div>
         </section>
       )}
+
+      {/* Mobile App-Like Sticky Thumb Buy Bar */}
+      <div id="mobile-sticky-buy" className="md:hidden fixed bottom-16 inset-x-0 z-30 bg-white/95 backdrop-blur border-t px-4 py-2.5 flex items-center justify-between gap-3 shadow-lg">
+        <div className="min-w-0">
+          <p className="text-[10px] font-bold text-neutral-500 uppercase truncate">Ukuran: {size}</p>
+          <p className="text-sm font-black text-[#181818]">{fmt(product.price)}</p>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              if (navigator.share) {
+                navigator.share({ title: product.name, text: `${product.name} — PNP Urban Co.`, url: window.location.href }).catch(() => {});
+              } else {
+                navigator.clipboard?.writeText(window.location.href);
+              }
+            }}
+            className="px-3 py-2.5 rounded-full border border-neutral-300 text-xs font-extrabold cursor-pointer"
+          >
+            Bagikan
+          </button>
+          <button
+            type="button"
+            disabled={product.stock <= 0}
+            onClick={() => {
+              addItem({
+                productId: product.id,
+                sku: product.sku,
+                name: product.name,
+                slug: product.slug,
+                size,
+                price: Number(product.price),
+                imageUrl: product.image_url,
+                qty: 1,
+              });
+              setAdded(true);
+            }}
+            className="px-5 py-2.5 rounded-full bg-[#141414] text-[#F2C811] text-xs font-extrabold uppercase cursor-pointer disabled:opacity-40"
+          >
+            {product.stock > 0 ? '+ Keranjang' : 'Habis'}
+          </button>
+        </div>
+      </div>
     </main>
   );
 }

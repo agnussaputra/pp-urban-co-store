@@ -7,7 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '',
     '/collections',
     '/outfit-builder',
-    '/lookbook',
+    '/lookbook', '/gear-finder', '/style-scan',
     '/bio',
     '/lifetime-warranty',
     '/corporate',

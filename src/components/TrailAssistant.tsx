@@ -1,7 +1,7 @@
 'use client';
 import React, { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
-import { MessageSquare, X, Send, Sparkles, MessageCircle, Loader2 } from 'lucide-react';
+import { MessageSquare, X, Send, Sparkles, MessageCircle, Loader2, Mic, MicOff } from 'lucide-react';
 
 interface SuggestedProduct {
   name: string;
@@ -31,6 +31,37 @@ export default function TrailAssistant() {
   const [waAdmin, setWaAdmin] = useState('6281234567890');
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [listening, setListening] = useState(false);
+
+  const toggleVoice = () => {
+    const w = window as unknown as { SpeechRecognition?: new () => unknown; webkitSpeechRecognition?: new () => unknown };
+    const SR = w.SpeechRecognition || w.webkitSpeechRecognition;
+    if (!SR) {
+      alert('Browser ini belum mendukung input suara. Gunakan Chrome di HP Android atau Desktop.');
+      return;
+    }
+    const rec = new SR() as {
+      lang: string;
+      interimResults: boolean;
+      start: () => void;
+      onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void;
+      onerror: () => void;
+      onend: () => void;
+    };
+    rec.lang = 'id-ID';
+    rec.interimResults = false;
+    setListening(true);
+    rec.onresult = (e) => {
+      const spoken = e.results?.[0]?.[0]?.transcript || '';
+      if (spoken) {
+        setInput(spoken);
+        send(spoken);
+      }
+    };
+    rec.onerror = () => setListening(false);
+    rec.onend = () => setListening(false);
+    rec.start();
+  };
   const [aiMode, setAiMode] = useState<'groq' | 'gemini' | 'smart-fallback' | null>(null);
   const [msgs, setMsgs] = useState<Msg[]>([
     {
@@ -190,6 +221,18 @@ export default function TrailAssistant() {
                 placeholder="Tanya bebas soal produk, ukuran, budget..."
                 className="flex-1 px-3 py-2 rounded-xl border text-xs outline-none focus:border-black disabled:bg-neutral-50"
               />
+              <button
+                type="button"
+                onClick={toggleVoice}
+                disabled={loading}
+                aria-label="Bicara ke AI"
+                title="Tanya pakai suara (Bahasa Indonesia)"
+                className={`p-2 rounded-xl border cursor-pointer transition ${
+                  listening ? 'bg-red-600 text-white border-red-600 animate-pulse' : 'bg-white text-neutral-700 hover:bg-neutral-100'
+                }`}
+              >
+                {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+              </button>
               <button
                 type="submit"
                 disabled={loading || !input.trim()}

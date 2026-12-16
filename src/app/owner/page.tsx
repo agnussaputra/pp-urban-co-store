@@ -58,6 +58,18 @@ interface OrderItem {
 export default function OwnerPanelPage() {
   const [authState, setAuthState] = useState<'loading' | 'denied' | 'ok'>('loading');
   const [tab, setTab] = useState<Tab>('overview');
+  const [aiInsight, setAiInsight] = useState('');
+  const [aiLoading, setAiLoading] = useState(false);
+  const runAiCopilot = async () => {
+    setAiLoading(true);
+    try {
+      const res = await fetch('/api/owner/ai-insights', { method: 'POST' });
+      const d = await res.json();
+      if (d.insight) setAiInsight(d.insight);
+    } finally {
+      setAiLoading(false);
+    }
+  };
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [orders, setOrders] = useState<OrderItem[]>([]);
   const [claims, setClaims] = useState<Array<{ id: string; claim_number: string; customer_name: string; product_name: string; damage_type: string; status: string; voucher_code?: string }>>([]);
@@ -412,6 +424,29 @@ export default function OwnerPanelPage() {
         </div>
 
         {tab === 'overview' && (
+          <div className="space-y-5">
+            <div className="rounded-3xl bg-[#141414] text-white p-6 space-y-3 border border-[#F2C811]/30">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="text-[10px] font-extrabold uppercase tracking-widest text-[#F2C811]">AI Executive Co-Pilot · Groq Live</p>
+                  <h2 className="font-extrabold text-base mt-0.5">Analisis Bisnis &amp; Rekomendasi Restock Instan</h2>
+                </div>
+                <button
+                  type="button"
+                  disabled={aiLoading}
+                  onClick={runAiCopilot}
+                  className="px-4 py-2 rounded-full bg-[#F2C811] text-[#141414] text-xs font-extrabold uppercase cursor-pointer disabled:opacity-50"
+                >
+                  {aiLoading ? 'Menganalisis DB...' : 'Analisis Bisnis AI (1-Klik)'}
+                </button>
+              </div>
+              {aiInsight && (
+                <div className="p-4 rounded-2xl bg-white/10 text-xs text-neutral-100 whitespace-pre-line leading-relaxed">
+                  {aiInsight}
+                </div>
+              )}
+            </div>
+
           <div className="rounded-3xl bg-white border p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -442,6 +477,7 @@ export default function OwnerPanelPage() {
                 );
               })}
             </div>
+          </div>
           </div>
         )}
 

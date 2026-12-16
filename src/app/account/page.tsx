@@ -1,6 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useCartStore } from '@/store/cartStore';
 import { useRouter } from 'next/navigation';
 import { Package, Heart, Settings, Award, FileText, MapPin, Trash2, UserCheck, KeyRound, CheckCircle2 } from 'lucide-react';
 import { useWishlistStore } from '@/store/wishlistStore';
@@ -24,6 +25,33 @@ export default function AccountPage() {
   const [pErr, setPErr] = useState('');
 
   const [orders, setOrders] = useState<Array<{ id: string; order_number: string; grand_total: number; order_status: string; payment_status: string; tracking_number?: string }>>([]);
+  const addItem = useCartStore((s) => s.addItem);
+  const openCart = useCartStore((s) => s.openCart);
+  const reorderOrder = async (orderNumber: string) => {
+    try {
+      const res = await fetch(`/api/orders?orderNumber=${encodeURIComponent(orderNumber)}`, { cache: 'no-store' });
+      const data = await res.json();
+      const ord = data?.orders?.[0];
+      const list = Array.isArray(ord?.items_json) ? ord.items_json : [];
+      if (!list.length) return;
+      for (const it of list) {
+        addItem(
+          {
+            productId: String(it.productId || it.sku || it.name),
+            sku: String(it.sku || 'SKU'),
+            name: String(it.name || 'Produk PNP Urban Co.'),
+            slug: String(it.slug || ''),
+            size: String(it.size || 'L'),
+            price: Number(it.price || 0),
+            imageUrl: String(it.imageUrl || '/images/prod-parka.jpg'),
+            qty: Math.max(1, Number(it.qty || 1)),
+          },
+          false
+        );
+      }
+      openCart();
+    } catch {}
+  };
   const wishItems = useWishlistStore((s) => s.items);
   const [curPass, setCurPass] = useState('');
   const [newPass, setNewPass] = useState('');
@@ -225,6 +253,13 @@ export default function AccountPage() {
                       <p className="font-extrabold text-sm">Rp {Math.round(Number(o.grand_total)).toLocaleString('id-ID')}</p>
                       <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-[#FEF9DB] text-[#92400E] font-bold uppercase">{o.order_status}</span>
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => reorderOrder(o.order_number)}
+                      className="px-3 py-2 rounded-full border border-neutral-300 bg-white hover:bg-neutral-50 font-bold cursor-pointer"
+                    >
+                      Pesan Lagi
+                    </button>
                     <Link href={`/invoice/${o.order_number}`} className="inline-flex items-center gap-1 px-3 py-2 rounded-full border bg-white hover:bg-neutral-50 font-bold">
                       <FileText className="w-3.5 h-3.5" /> Invoice
                     </Link>
@@ -250,7 +285,7 @@ export default function AccountPage() {
                 {addresses.map((a) => (
                   <div key={a.id} className={`p-4 rounded-2xl border text-xs space-y-1.5 ${a.is_primary ? 'bg-[#FEF9DB]/60 border-[#F2C811]' : 'bg-white'}`}>
                     <div className="flex justify-between items-center gap-2">
-                      <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-2">
                         <span className="font-extrabold text-sm">{a.label}</span>
                         {a.is_primary && <span className="px-2 py-0.5 rounded bg-[#181818] text-[#F2C811] text-[10px] font-extrabold">ALAMAT UTAMA</span>}
                       </div>

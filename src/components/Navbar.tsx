@@ -11,6 +11,7 @@ const NAV_LEFT = [
   { href: '/', label: 'Beranda' },
   { href: '/collections', label: 'Katalog' },
   { href: '/lookbook', label: 'Lookbook' },
+  { href: '/gear-finder', label: 'Gear Finder' },
   { href: '/lifetime-warranty', label: 'Warranty' },
   { href: '/corporate', label: 'B2B' },
   { href: '/track', label: 'Lacak' },
@@ -88,8 +89,8 @@ export default function Navbar() {
             >
               {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
-            <nav className="hidden lg:flex items-center gap-4 xl:gap-5 text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-500">
-              {NAV_LEFT.map((item) => {
+            <nav className="hidden lg:flex items-center gap-3 xl:gap-4 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-neutral-500">
+              {NAV_LEFT.filter((i) => i.href !== '/track').map((item) => {
                 const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
                 return (
                   <Link
@@ -120,8 +121,18 @@ export default function Navbar() {
             </Link>
           </div>
 
-          {/* Kanan: Live Search, Owner, Favorit, Akun & Slide-Over Cart */}
+          {/* Kanan: Lacak, Live Search, Owner, Favorit, Akun & Slide-Over Cart */}
           <div className="flex items-center justify-end lg:flex-1 gap-1 sm:gap-1.5 shrink-0">
+            <Link
+              href="/track"
+              className={`hidden lg:inline-flex items-center py-1.5 px-2 text-[10.5px] font-semibold uppercase tracking-[0.08em] whitespace-nowrap transition border-b-[1.5px] mr-1 ${
+                pathname.startsWith('/track')
+                  ? 'text-[#181818] border-[#181818]'
+                  : 'text-neutral-500 border-transparent hover:text-[#181818]'
+              }`}
+            >
+              Lacak
+            </Link>
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
@@ -177,6 +188,7 @@ export default function Navbar() {
                 {item.label}
               </Link>
             ))}
+            <Link href="/style-scan" onClick={() => setOpen(false)} className="py-2.5 px-3 rounded-xl text-emerald-700 font-bold">AI Style Scanner (Kamera)</Link>
             <Link href="/outfit-builder" onClick={() => setOpen(false)} className="py-2.5 px-3 rounded-xl text-[#B45309] font-bold">
               Smart Outfit Builder
             </Link>

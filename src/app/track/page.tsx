@@ -305,9 +305,14 @@ export default function TrackPage() {
 
               <div className="flex flex-wrap justify-between items-center gap-2 pt-3 border-t">
                 <p className="text-sm font-extrabold">Total Tagihan: {fmt(result.grand_total)}</p>
-                <Link href={`/invoice/${result.order_number}`} className="px-4 py-1.5 rounded-full bg-[#181818] text-[#F2C811] text-[11px] font-bold">
-                  Lihat Invoice Resmi →
-                </Link>
+                <div className="flex flex-wrap gap-2">
+                  <Link href={`/passport/${result.order_number}`} className="px-3.5 py-1.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-extrabold">
+                    Paspor Digital
+                  </Link>
+                  <Link href={`/invoice/${result.order_number}`} className="px-4 py-1.5 rounded-full bg-[#181818] text-[#F2C811] text-[11px] font-bold">
+                    Lihat Invoice Resmi →
+                  </Link>
+                </div>
               </div>
             </div>
 
